@@ -1,7 +1,7 @@
 use std::{collections::HashMap, rc::Rc};
 
 use crate::expressions::{
-    assignments::implementations::btree::constructors::BTreeTblExpressionAssignmentConstructor,
+    assignments::full::constructor_implementations::btree::BTreeTblExpressionAssignmentConstructor,
     paths::TblSubexpressionInExpressionPath,
     types::unassigned::{
         binding::bounds::UnassignedTblExpressionEquivalenceBound, variable::TblExpressionVariable,
@@ -90,6 +90,7 @@ mod construction {
             Self {
                 get_bounds: bounds.into(),
                 elem_to_map_constructor: Rc::new(first_var_instances.into()),
+                map_to_elem_constructor: Rc::new(),
             }
         }
     }
@@ -134,7 +135,10 @@ mod operational_retrieval {
 
     use crate::{
         expressions::{
-            assignments::implementations::btree::constructors::BTreeTblPropositionAssignmentConstructor,
+            assignments::{
+                self,
+                full::constructor_implementations::btree::BTreeTblPropositionAssignmentConstructor,
+            },
             types::unassigned::{
                 binding::{
                     bounds::UnassignedTblExpressionEquivalenceBound,

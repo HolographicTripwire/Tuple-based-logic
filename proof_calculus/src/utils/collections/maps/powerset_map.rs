@@ -81,6 +81,8 @@ impl<K: Hash + Eq + Clone, V> PowerSetMap<K, V> {
             false
         }
     }
+
+    // TODO: Complete function
     pub fn extract_by_key(&mut self, key: &K) -> impl IntoIterator<Item = (HashSet<&K>, V)> {
         // Remove the key from the key allocator
         if let Some(bit_id_for_key) = self.keys.remove_by_value(key) {
@@ -106,12 +108,14 @@ impl<K: Hash + Eq + Clone, V> PowerSetMap<K, V> {
                     }
                 }
             }
+
+
             results
         } else {
-            vec![]
+            Vec::new()
         }
     }
-    
+
     pub fn get_value_by_keyset(&self, keyset: &HashSet<&K>) -> Option<&V> {
         let index = self.keyset_to_index(keyset).ok()?;
         self.values.get(&index)
@@ -120,7 +124,11 @@ impl<K: Hash + Eq + Clone, V> PowerSetMap<K, V> {
         let index = self.keyset_to_index(keyset).ok()?;
         self.values.get_mut(&index)
     }
-    pub fn insert_value_by_keyset(&mut self, keyset: &HashSet<&K>, value: V) -> Result<Option<V>,()> {
+    pub fn insert_value_by_keyset(
+        &mut self,
+        keyset: &HashSet<&K>,
+        value: V,
+    ) -> Result<Option<V>, ()> {
         let index = self.keyset_to_index(keyset)?;
         Ok(self.values.insert(index, value))
     }
