@@ -7,9 +7,8 @@ use crate::expressions::{
     },
     types::assigned::{
         TblExpression,
-        at_path_enum::{OwnedTblExpressionAtPathEnum, TblExpressionAtPathEnum},
         atom::TblExpressionAtom,
-        compound::TblExpressionCompound,
+        r#enum::at_path::{OwnedTblExpressionAtPathEnum, TblExpressionAtPathEnum},
     },
 };
 
@@ -20,31 +19,31 @@ pub type TblExpressionAtomInExpression<'a> =
 pub type OwnedTblExpressionAtomInExpression =
     OwnedObjAtPath<TblExpressionAtom, TblSubexpressionInExpressionPath>;
 
-pub type TblExpressionCompoundInExpression<'a, C: TblExpressionCompound> =
-    ObjAtPath<'a, C, TblSubexpressionInExpressionPath>;
-pub type OwnedTblExpressionCompoundInExpression<C: TblExpressionCompound> =
-    OwnedObjAtPath<C, TblSubexpressionInExpressionPath>;
+pub type TblExpressionCompoundInExpression<'a, E: TblExpression> =
+    ObjAtPath<'a, E, TblSubexpressionInExpressionPath>;
+pub type OwnedTblExpressionCompoundInExpression<E: TblExpression> =
+    OwnedObjAtPath<E, TblSubexpressionInExpressionPath>;
 
 generate_parent_of_children_trait! {
-    TblExpression<C>, ImmediateTblSubexpressionInExpressionPath, (C: TblExpressionCompound),
+    Expr, ImmediateTblSubexpressionInExpressionPath, (Expr: TblExpression),
     "immediate_subexpression", "immediate_subexpressions", "ImmediateSubexpressions"
 }
-pub type ImmediateSubexpressionInExpression<'a, C> =
-    ObjAtPath<'a, TblExpression<C>, ImmediateTblSubexpressionInExpressionPath>;
-pub type ImmediateSubexpressionInExpressionEnum<'a, C> =
-    TblExpressionAtPathEnum<'a, C, ImmediateTblSubexpressionInExpressionPath>;
+pub type ImmediateSubexpressionInExpression<'a, Expr: TblExpression> =
+    ObjAtPath<'a, Expr, ImmediateTblSubexpressionInExpressionPath>;
+pub type ImmediateSubexpressionInExpressionEnum<'a, Expr: TblExpression> =
+    TblExpressionAtPathEnum<'a, Expr, ImmediateTblSubexpressionInExpressionPath>;
 
-pub type OwnedImmediateSubexpressionInExpression<C> =
-    OwnedObjAtPath<TblExpression<C>, ImmediateTblSubexpressionInExpressionPath>;
-pub type OwnedImmediateSubexpressionInExpressionEnum<C> =
-    OwnedTblExpressionAtPathEnum<C, ImmediateTblSubexpressionInExpressionPath>;
+pub type OwnedImmediateSubexpressionInExpression<Expr: TblExpression> =
+    OwnedObjAtPath<Expr, ImmediateTblSubexpressionInExpressionPath>;
+pub type OwnedImmediateSubexpressionInExpressionEnum<Expr: TblExpression> =
+    OwnedTblExpressionAtPathEnum<Expr, ImmediateTblSubexpressionInExpressionPath>;
 
 generate_parent_of_children_trait! {
-    TblExpression<C>, TblSubexpressionInExpressionPath, (C: TblExpressionCompound),
+    E, TblSubexpressionInExpressionPath, (E: TblExpression),
     "subexpression", "subexpressions", "Subexpressions"
 }
 
-pub type TblSubexpressionInExpression<'a, C> =
-    ObjAtPath<'a, TblExpression<C>, TblSubexpressionInExpressionPath>;
-pub type OwnedTblSubexpressionInExpression<C> =
-    OwnedObjAtPath<TblExpression<C>, TblSubexpressionInExpressionPath>;
+pub type TblSubexpressionInExpression<'a, Expr: TblExpression> =
+    ObjAtPath<'a, Expr, TblSubexpressionInExpressionPath>;
+pub type OwnedTblSubexpressionInExpression<Expr: TblExpression> =
+    OwnedObjAtPath<Expr, TblSubexpressionInExpressionPath>;

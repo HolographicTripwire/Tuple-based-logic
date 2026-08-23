@@ -12,18 +12,11 @@ pub mod arc;
 pub mod r#box;
 pub mod rc;
 
-pub trait TblExpressionCompound:
-    Clone
-    + PartialEq
-    + Eq
-    + Hash
-    + Debug
-    + ParentOfImmediateSubexpressions<Self>
-    + ParentOfSubexpressions<Self>
-{
-    fn replace(&self, to_replace: &TblExpression<Self>, replace_with: &TblExpression<Self>)
-    -> Self;
-    fn as_slice(&self) -> &[TblExpression<Self>];
+pub trait TblExpressionCompound: Clone + PartialEq + Eq + Hash + Debug + ParentOfImmediateSubexpressions<Self::InnerExpr> + ParentOfSubexpressions<Self::InnerExpr> {
+    type InnerExpr: TblExpression;
+
+    fn replace(&self, to_replace: &Self::InnerExpr, replace_with: &Self::InnerExpr) -> Self;
+    fn as_slice(&self) -> &[Self::InnerExpr];
     fn len(&self) -> usize;
 }
 

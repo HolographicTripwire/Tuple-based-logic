@@ -4,6 +4,6 @@ pub mod types;
 
 #[derive(PartialEq, Eq, Clone, Copy, Debug, Hash)]
 pub enum TblExpressionLength {
-    Unit,
+    Atomic,
     Compound(usize),
 }

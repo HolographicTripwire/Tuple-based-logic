@@ -92,10 +92,8 @@ mod from {
 
     use crate::expressions::types::{
         assigned::{
-            ArcTblExpression, TblExpression,
-            compound::{TblExpressionCompound, arc::ArcTblExpressionCompound},
-        },
-        unassigned::{
+            TblExpression, compound::{TblExpressionCompound, arc::ArcTblExpressionCompound}, r#enum::ArcTblExpression,
+        }, unassigned::{
             ArcUnassignedTblExpression, UnassignedTblExpression,
             compound::{
                 arc::UnassignedArcCompoundTblExpression, r#box::UnassignedBoxCompoundTblExpression,

@@ -1,11 +1,9 @@
 use path_lib::obj_at_path::{ObjAtPath, OwnedObjAtPath};
 
 use crate::expressions::types::assigned::{
-    OwnedTblExpressionAtPath, TblExpression,
-    atom::{OwnedTblExpressionAtomAtPath, TblExpressionAtomAtPath},
-    compound::{
+    OwnedTblExpressionAtPath, TblExpression, atom::{OwnedTblExpressionAtomAtPath, TblExpressionAtomAtPath}, compound::{
         OwnedTblExpressionCompoundAtPath, TblExpressionCompound, TblExpressionCompoundAtPath,
-    },
+    }, r#enum::TblExpressionEnum,
 };
 
 mod with_path_specified;
@@ -56,16 +54,16 @@ impl<'a, C: TblExpressionCompound, Path> TryInto<TblExpressionCompoundAtPath<'a,
     }
 }
 
-impl<'a, C: TblExpressionCompound, Path> From<ObjAtPath<'a, TblExpression<C>, Path>>
+impl<'a, C: TblExpressionCompound, Path> From<ObjAtPath<'a, TblExpressionEnum<C>, Path>>
     for TblExpressionAtPathEnum<'a, C, Path>
 {
-    fn from(value: ObjAtPath<'a, TblExpression<C>, Path>) -> Self {
+    fn from(value: ObjAtPath<'a, TblExpressionEnum<C>, Path>) -> Self {
         match value.obj {
-            TblExpression::Atom(atom) => Self::Atom(ObjAtPath {
+            TblExpressionEnum::Atom(atom) => Self::Atom(ObjAtPath {
                 obj: atom,
                 path: value.path,
             }),
-            TblExpression::Compound(compound) => Self::Compound(ObjAtPath {
+            TblExpressionEnum::Compound(compound) => Self::Compound(ObjAtPath {
                 obj: compound,
                 path: value.path,
             }),
@@ -110,28 +108,29 @@ impl<C: TblExpressionCompound, Path> TryInto<OwnedTblExpressionAtomAtPath<Path>>
         }
     }
 }
-impl<C: TblExpressionCompound, Path> TryInto<OwnedTblExpressionCompoundAtPath<C, Path>>
-    for OwnedTblExpressionAtPathEnum<C, Path>
-{
-    type Error = ();
-    fn try_into(self) -> Result<OwnedTblExpressionCompoundAtPath<C, Path>, Self::Error> {
-        match self {
-            OwnedTblExpressionAtPathEnum::Atomic(_) => Err(()),
-            OwnedTblExpressionAtPathEnum::Compound(compound) => Ok(compound),
-        }
-    }
-}
+// Todo: Investigate functionality of TryFrom which conflicts with this
+// impl<C: TblExpressionCompound, Path> TryInto<OwnedTblExpressionCompoundAtPath<C, Path>>
+//     for OwnedTblExpressionAtPathEnum<C, Path>
+// {
+//     type Error = ();
+//     fn try_into(self) -> Result<OwnedTblExpressionCompoundAtPath<C, Path>, Self::Error> {
+//         match self {
+//             OwnedTblExpressionAtPathEnum::Atomic(_) => Err(()),
+//             OwnedTblExpressionAtPathEnum::Compound(compound) => Ok(compound),
+//         }
+//     }
+// }
 
-impl<C: TblExpressionCompound, Path> From<OwnedTblExpressionAtPath<C, Path>>
+impl<C: TblExpressionCompound, Path> From<OwnedTblExpressionAtPath<TblExpressionEnum<C>, Path>>
     for OwnedTblExpressionAtPathEnum<C, Path>
 {
-    fn from(value: OwnedObjAtPath<TblExpression<C>, Path>) -> Self {
+    fn from(value: OwnedObjAtPath<TblExpressionEnum<C>, Path>) -> Self {
         match value.obj {
-            TblExpression::Atom(atom) => Self::Atomic(OwnedObjAtPath {
+            TblExpressionEnum::Atom(atom) => Self::Atomic(OwnedObjAtPath {
                 obj: atom,
                 path: value.path,
             }),
-            TblExpression::Compound(compound) => Self::Compound(OwnedObjAtPath {
+            TblExpressionEnum::Compound(compound) => Self::Compound(OwnedObjAtPath {
                 obj: compound,
                 path: value.path,
             }),
@@ -141,14 +140,14 @@ impl<C: TblExpressionCompound, Path> From<OwnedTblExpressionAtPath<C, Path>>
 impl<C: TblExpressionCompound, Path> Into<OwnedTblExpressionAtPath<C, Path>>
     for OwnedTblExpressionAtPathEnum<C, Path>
 {
-    fn into(self) -> OwnedObjAtPath<TblExpression<C>, Path> {
+    fn into(self) -> OwnedObjAtPath<TblExpressionEnum<C>, Path> {
         match self {
             Self::Atomic(inner) => OwnedObjAtPath {
-                obj: TblExpression::Atom(inner.obj),
+                obj: TblExpressionEnum::Atom(inner.obj),
                 path: inner.path,
             },
             Self::Compound(inner) => OwnedObjAtPath {
-                obj: TblExpression::Compound(inner.obj),
+                obj: TblExpressionEnum::Compound(inner.obj),
                 path: inner.path,
             },
         }

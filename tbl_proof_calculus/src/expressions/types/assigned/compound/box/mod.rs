@@ -1,27 +1,26 @@
 use crate::expressions::{
     paths::{
         TblSubexpressionInExpressionPath, immediate::ImmediateTblSubexpressionInExpressionPath,
-    },
-    types::assigned::{
-        TblExpression,
-        compound::TblExpressionCompound,
-        subexpressions::{ParentOfImmediateSubexpressions, ParentOfSubexpressions},
+    }, types::assigned::{
+        TblExpression, compound::TblExpressionCompound, r#enum::BoxTblExpression, subexpressions::{ParentOfImmediateSubexpressions, ParentOfSubexpressions},
     },
 };
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub struct BoxTblExpressionCompound(pub Box<[TblExpression<BoxTblExpressionCompound>]>);
+pub struct BoxTblExpressionCompound(pub Box<[BoxTblExpression]>);
 impl TblExpressionCompound for BoxTblExpressionCompound {
+    type InnerExpr = BoxTblExpression;
+
     fn len(&self) -> usize {
         self.0.len()
     }
-    fn as_slice(&self) -> &[TblExpression<Self>] {
+    fn as_slice(&self) -> &[BoxTblExpression] {
         &self.0
     }
     fn replace(
         &self,
-        to_replace: &TblExpression<Self>,
-        replace_with: &TblExpression<Self>,
+        to_replace: &BoxTblExpression,
+        replace_with: &BoxTblExpression,
     ) -> Self {
         self.0
             .iter()
@@ -30,7 +29,7 @@ impl TblExpressionCompound for BoxTblExpressionCompound {
     }
 }
 
-impl ParentOfImmediateSubexpressions<BoxTblExpressionCompound> for BoxTblExpressionCompound {
+impl ParentOfImmediateSubexpressions<BoxTblExpression> for BoxTblExpressionCompound {
     fn get_immediate_subexpression_paths(
         &self,
     ) -> impl IntoIterator<Item = ImmediateTblSubexpressionInExpressionPath> {
@@ -39,12 +38,12 @@ impl ParentOfImmediateSubexpressions<BoxTblExpressionCompound> for BoxTblExpress
     fn get_immediate_subexpression(
         &self,
         path: &ImmediateTblSubexpressionInExpressionPath,
-    ) -> Result<&TblExpression<BoxTblExpressionCompound>, ()> {
+    ) -> Result<&BoxTblExpression, ()> {
         self.0.get(path.0).ok_or(())
     }
 }
 
-impl ParentOfSubexpressions<BoxTblExpressionCompound> for BoxTblExpressionCompound {
+impl ParentOfSubexpressions<BoxTblExpression> for BoxTblExpressionCompound {
     fn get_subexpression_paths(
         &self,
     ) -> impl IntoIterator<Item = TblSubexpressionInExpressionPath> {
@@ -63,7 +62,7 @@ impl ParentOfSubexpressions<BoxTblExpressionCompound> for BoxTblExpressionCompou
     fn get_subexpression(
         &self,
         path: &TblSubexpressionInExpressionPath,
-    ) -> Result<&TblExpression<BoxTblExpressionCompound>, ()> {
+    ) -> Result<&BoxTblExpression, ()> {
         let v = path.0.get(0).ok_or(())?;
         let inner = self.get_immediate_subexpression(v)?;
         if 1 == path.0.len() {
@@ -78,40 +77,39 @@ mod from {
     use std::{rc::Rc, sync::Arc};
 
     use crate::expressions::types::assigned::{
-        TblExpression,
-        compound::{
+        TblExpression, compound::{
             arc::ArcTblExpressionCompound, r#box::BoxTblExpressionCompound,
             rc::RcTblExpressionCompound,
-        },
+        }, r#enum::BoxTblExpression,
     };
 
-    impl<const N: usize> From<[TblExpression<Self>; N]> for BoxTblExpressionCompound {
-        fn from(exprs: [TblExpression<Self>; N]) -> Self {
+    impl<const N: usize> From<[BoxTblExpression; N]> for BoxTblExpressionCompound {
+        fn from(exprs: [BoxTblExpression; N]) -> Self {
             Self(Box::new(exprs))
         }
     }
-    impl From<Box<[TblExpression<Self>]>> for BoxTblExpressionCompound {
-        fn from(exprs: Box<[TblExpression<Self>]>) -> Self {
+    impl From<Box<[BoxTblExpression]>> for BoxTblExpressionCompound {
+        fn from(exprs: Box<[BoxTblExpression]>) -> Self {
             Self(exprs)
         }
     }
-    impl From<Rc<[TblExpression<Self>]>> for BoxTblExpressionCompound {
-        fn from(exprs: Rc<[TblExpression<Self>]>) -> Self {
+    impl From<Rc<[BoxTblExpression]>> for BoxTblExpressionCompound {
+        fn from(exprs: Rc<[BoxTblExpression]>) -> Self {
             Self(Box::from(exprs.into_iter().as_slice()))
         }
     }
-    impl From<Arc<[TblExpression<Self>]>> for BoxTblExpressionCompound {
+    impl From<Arc<[BoxTblExpression]>> for BoxTblExpressionCompound {
         fn from(exprs: Arc<[TblExpression<Self>]>) -> Self {
             Self(Box::from(exprs.into_iter().as_slice()))
         }
     }
-    impl From<Vec<TblExpression<Self>>> for BoxTblExpressionCompound {
-        fn from(exprs: Vec<TblExpression<Self>>) -> Self {
+    impl From<Vec<BoxTblExpression>> for BoxTblExpressionCompound {
+        fn from(exprs: Vec<BoxTblExpression>) -> Self {
             Self(exprs.into())
         }
     }
-    impl FromIterator<TblExpression<Self>> for BoxTblExpressionCompound {
-        fn from_iter<T: IntoIterator<Item = TblExpression<Self>>>(iter: T) -> Self {
+    impl FromIterator<BoxTblExpression> for BoxTblExpressionCompound {
+        fn from_iter<T: IntoIterator<Item = BoxTblExpression>>(iter: T) -> Self {
             Self(iter.into_iter().collect())
         }
     }

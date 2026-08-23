@@ -1,7 +1,7 @@
 use crate::expressions::{
     paths::TblSubexpressionInExpressionPath,
     types::assigned::{
-        at_path_enum::{OwnedTblExpressionAtPathEnum, TblExpressionAtPathEnum},
+        r#enum::at_path::{OwnedTblExpressionAtPathEnum, TblExpressionAtPathEnum},
         compound::TblExpressionCompound,
     },
 };

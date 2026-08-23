@@ -6,7 +6,7 @@ use crate::expressions::{
     types::{
         assigned::{
             TblExpression,
-            at_path_enum::{OwnedTblExpressionAtPathEnum, TblExpressionAtPathEnum},
+            at_path::{OwnedTblExpressionAtPathEnum, TblExpressionAtPathEnum},
         },
         unassigned::{UnassignedTblExpression, compound::UnassignedTblExpressionCompound},
     },

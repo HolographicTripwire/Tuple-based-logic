@@ -1,5 +1,4 @@
 use path_lib::obj_at_path::{ObjAtPath, OwnedObjAtPath};
-use proof_calculus::propositions::types::unassigned::UnassignedProposition;
 
 use crate::expressions::{
     paths::{
@@ -221,10 +220,10 @@ mod from {
         },
     };
 
-    impl<C: TblExpressionCompound, UC: for<'a> From<&'a C> + UnassignedTblExpressionCompound>
-        From<&TblExpression<C>> for UnassignedTblExpression<UC>
+    impl<Expr: TblExpression, UC: for<'a> From<&'a Expr> + UnassignedTblExpressionCompound>
+        From<&Expr> for UnassignedTblExpression<UC>
     {
-        fn from(value: &TblExpression<C>) -> Self {
+        fn from(value: &Expr) -> Self {
             match value {
                 TblExpression::Atom(atom) => UnassignedTblExpression::Atom(*atom),
                 TblExpression::Compound(compound) => {
