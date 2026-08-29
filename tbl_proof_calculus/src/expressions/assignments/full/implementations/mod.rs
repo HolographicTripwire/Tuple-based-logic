@@ -159,7 +159,7 @@ trait TblAssignmentHelper<C: TblExpressionCompound>: Default {
 }
 impl<
     C: TblExpressionCompound,
-    M: Default + MapWithoutConflicts<TblExpressionVariable, TblProposition<C>>,
+    M: Default + MapWithoutConflicts<TblExpressionVariable, TblExpressionCompound<C>>,
 > TblAssignmentHelper<C> for M
 {
     fn get(&self, var: &TblExpressionVariable) -> Option<&TblExpression<C>> {

@@ -195,21 +195,21 @@ mod usage {
     impl<
         C: TblExpressionCompound + for<'a> From<&'a PostAssignmentCompound>,
         PreAssignmentUcompound: UnassignedTblExpressionCompound,
-        PostAssignmentCompound: TblExpressionCompound
+        PostAssignmentProp: TblExpressionCompound
             + for<'a> From<&'a C>
             + for<'a> From<&'a PreAssignmentUcompound>
-            + FromIterator<TblExpression<PostAssignmentCompound>>,
+            + FromIterator<PostAssignmentProp>,
     >
         PropositionalAssignmentConstructor<
             UnassignedTblProposition<PreAssignmentUcompound>,
-            TblProposition<PostAssignmentCompound>,
+            PostAssignmentProp,
             BTreeTblPropositionAssignment<C>,
         > for BTreeTblExpressionAssignmentConstructor
     {
         type Error = ();
         fn try_construct(
             &self,
-            prop: &TblProposition<PostAssignmentCompound>,
+            prop: &PostAssignmentProp,
         ) -> Result<BTreeTblPropositionAssignment<C>, ()> {
             let inner: BTreeMap<_, _> = self
                 .0

@@ -212,14 +212,14 @@ mod usage {
     >
         PropositionalAssignmentConstructor<
             UnassignedTblProposition<PreAssignmentUcompound>,
-            TblProposition<PostAssignmentCompound>,
+            TblExpressionCompound<PostAssignmentCompound>,
             HashTblPropositionAssignment<C>,
         > for HashTblExpressionAssignmentConstructor
     {
         type Error = ();
         fn try_construct(
             &self,
-            prop: &TblProposition<PostAssignmentCompound>,
+            prop: &TblExpressionCompound<PostAssignmentCompound>,
         ) -> Result<HashTblExpressionAssignment<C>, ()> {
             let inner: HashMap<_, _> = self
                 .0

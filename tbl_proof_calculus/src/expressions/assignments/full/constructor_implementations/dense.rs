@@ -190,14 +190,14 @@ mod usage {
     >
         PropositionalAssignmentConstructor<
             UnassignedTblProposition<PreAssignmentUcompound>,
-            TblProposition<PostAssignmentCompound>,
+            TblExpressionCompound<PostAssignmentCompound>,
             DenseTblPropositionAssignment<C>,
         > for DenseTblExpressionAssignmentConstructor
     {
         type Error = ();
         fn try_construct(
             &self,
-            prop: &TblProposition<PostAssignmentCompound>,
+            prop: &TblExpressionCompound<PostAssignmentCompound>,
         ) -> Result<DenseTblPropositionAssignment<C>, ()> {
             let inner = self
                 .0
