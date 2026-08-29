@@ -53,7 +53,7 @@ pub fn unwrap_verbatim_expression<'a, C: CompoundTblExpression>(
         &PhilosophicaInferenceAtoms::Verbatim.into(),
     )
     .map_err(|e| match e {
-        Either::Left(UnwrapInvocationExpressionError::ExpressionUnitary(e)) => {
+        Either::Left(UnwrapInvocationExpressionError::ExpressionAtomic(e)) => {
             UnwrapVerbatimExpressionError::ExpressionUnitary(e)
         }
         Either::Left(UnwrapInvocationExpressionError::NoFirstElement(e)) => {
