@@ -5,10 +5,9 @@ use proof_calculus::propositions::assignments::{
 use trait_aliases::trait_aliases;
 
 use crate::{
-    expressions::types::{
-        assigned::compound::TblExpressionCompound,
-        unassigned::compound::UnassignedTblExpressionCompound,
-    },
+    expressions::types::
+        unassigned::compound::UnassignedTblExpressionCompound
+    ,
     proof_calculus_derived::aliases::propositions::types::{
         assigned::TblProposition, unassigned::UnassignedTblProposition,
     },
@@ -17,18 +16,18 @@ use crate::{
 trait_aliases! {
     pub trait TblPropositionalAssignment<
         PreAssignmentUcompound: UnassignedTblExpressionCompound,
-        PostAssignmentCompound: TblExpressionCompound
+        PostAssignmentProp: TblProposition
     > = PropositionalAssignment<
         UnassignedTblProposition<PreAssignmentUcompound>,
-        TblProposition<PostAssignmentCompound>
+        PostAssignmentProp
     >;
     pub trait TblPropositionalAssignmentConstructor<
         PreAssignmentUcompound: UnassignedTblExpressionCompound,
-        PostAssignmentCompound: TblExpressionCompound,
-        Assignment: TblPropositionalAssignment<PreAssignmentUcompound,PostAssignmentCompound>
+        PostAssignmentProp: TblProposition,
+        Assignment: TblPropositionalAssignment<PreAssignmentUcompound,PostAssignmentProp>
     > = PropositionalAssignmentConstructor<
         UnassignedTblProposition<PreAssignmentUcompound>,
-        TblProposition<PostAssignmentCompound>,
+        PostAssignmentProp,
         Assignment,
     >;
 

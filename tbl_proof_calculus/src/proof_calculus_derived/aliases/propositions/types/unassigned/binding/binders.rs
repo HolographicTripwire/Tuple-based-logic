@@ -6,10 +6,9 @@ use proof_calculus::propositions::types::unassigned::binding::binders::{
 use trait_aliases::trait_aliases;
 
 use crate::{
-    expressions::types::{
-        assigned::compound::TblExpressionCompound,
-        unassigned::compound::UnassignedTblExpressionCompound,
-    },
+    expressions::types::
+        unassigned::compound::UnassignedTblExpressionCompound
+    ,
     proof_calculus_derived::aliases::propositions::types::{
         assigned::TblProposition, unassigned::UnassignedTblProposition,
     },
@@ -37,9 +36,9 @@ trait_aliases! {
     >;
     // GetUpropsSubsumingProp
     pub trait GetBinderForTblUpropsSubsumingProp<
-        SubsumedElemCompound: TblExpressionCompound
+        SubsumedElemProp: TblProposition
     > = GetBinderForUpropsSubsumingProp<
-        TblProposition<SubsumedElemCompound>
+        SubsumedElemProp
     >;
     // GetUpropsSubsumingUprop
     pub trait GetBinderForTblUpropsSubsumingUprop<

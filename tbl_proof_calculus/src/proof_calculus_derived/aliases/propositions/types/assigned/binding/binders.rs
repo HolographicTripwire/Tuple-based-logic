@@ -4,10 +4,9 @@ use proof_calculus::propositions::types::assigned::binding::binders::{
 use trait_aliases::trait_aliases;
 
 use crate::{
-    expressions::types::{
-        assigned::compound::TblExpressionCompound,
-        unassigned::compound::UnassignedTblExpressionCompound,
-    },
+    expressions::types::
+        unassigned::compound::UnassignedTblExpressionCompound
+    ,
     proof_calculus_derived::aliases::propositions::types::{
         assigned::TblProposition, unassigned::UnassignedTblProposition,
     },
@@ -16,9 +15,9 @@ use crate::{
 trait_aliases! {
     // GetPropIdenticalToProp
     pub trait GetBinderForTblPropIdenticalToProp<
-        ElemCompound: TblExpressionCompound
+        ElemProp: TblProposition
     > = GetBinderForPropIdenticalToProp<
-        TblProposition<ElemCompound>
+        ElemProp
     >;
 
     // GetPropsSubsumedByUprop
@@ -30,8 +29,8 @@ trait_aliases! {
 
     // InsertProp
     pub trait InsertBinderForTblProp<'elem,
-        ElemCompound: 'elem + TblExpressionCompound
+        ElemProp: 'elem + TblProposition
     > = InsertBinderForProp<'elem,
-        TblProposition<ElemCompound>
+        ElemProp
     >;
 }

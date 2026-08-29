@@ -20,7 +20,7 @@ pub struct ExpressionInProofPath {
 
 impl Display for ExpressionInProofPath {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(
+        return write!(
             f,
             "{}::{}::{}",
             self.step_path, self.proposition_path, self.subexpression_path
@@ -36,10 +36,10 @@ pub type TblExpressionCompoundInProof<'a, C: TblExpressionCompound> =
 pub type OwnedTblExpressionCompoundInProof<C: TblExpressionCompound> =
     OwnedObjAtPath<C, ExpressionInProofPath>;
 
-pub type TblExpressionInProof<'a, C: TblExpressionCompound> =
-    ObjAtPath<'a, TblExpression<C>, ExpressionInProofPath>;
-pub type TblOwnedExpressionInProof<C: TblExpressionCompound> =
-    OwnedObjAtPath<TblExpression<C>, ExpressionInProofPath>;
+pub type TblExpressionInProof<'a, Expr: TblExpression> =
+    ObjAtPath<'a, Expr, ExpressionInProofPath>;
+pub type TblOwnedExpressionInProof<Expr: TblExpression> =
+    OwnedObjAtPath<Expr, ExpressionInProofPath>;
 
 mod from {
     use crate::{

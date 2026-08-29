@@ -3,10 +3,10 @@ use std::fmt::Display;
 use path_lib::obj_at_path::{ObjAtPath, OwnedObjAtPath};
 use proof_calculus::propositions::types::assigned::paths::PropositionInSequentialProofStepPath;
 
-use crate::expressions::{
+use crate::{expressions::{
     paths::TblSubexpressionInExpressionPath,
     types::assigned::{TblExpression, atom::TblExpressionAtom, compound::TblExpressionCompound},
-};
+}, proof_calculus_derived::aliases::propositions::types::assigned::TblProposition};
 
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub struct TblExpressionInInferencePath {
@@ -15,7 +15,7 @@ pub struct TblExpressionInInferencePath {
 }
 impl Display for TblExpressionInInferencePath {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "{}{}", self.proposition_path, self.subexpression_path)
+        return write!(f, "{}{}", self.proposition_path, self.subexpression_path)
     }
 }
 pub type AtomicTblExpressionInInference<'a> =
@@ -28,10 +28,10 @@ pub type CompoundTblExpressionInInference<'a, C: TblExpressionCompound> =
 pub type OwnedCompoundTblExpressionInInference<C: TblExpressionCompound> =
     OwnedObjAtPath<C, TblExpressionInInferencePath>;
 
-pub type TblExpressionInInference<'a, C: TblExpressionCompound> =
-    ObjAtPath<'a, TblExpression<C>, TblExpressionInInferencePath>;
-pub type OwnedTblExpressionInInference<C: TblExpressionCompound> =
-    OwnedObjAtPath<TblExpression<C>, TblExpressionInInferencePath>;
+pub type TblExpressionInInference<'a, P: TblProposition> =
+    ObjAtPath<'a, P, TblExpressionInInferencePath>;
+pub type OwnedTblExpressionInInference<Prop: TblProposition> =
+    OwnedObjAtPath<Prop, TblExpressionInInferencePath>;
 
 mod from {
     use proof_calculus::propositions::types::assigned::paths::{

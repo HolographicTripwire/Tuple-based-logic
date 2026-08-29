@@ -11,10 +11,9 @@ use proof_calculus::{
 use trait_aliases::trait_aliases;
 
 use crate::{
-    expressions::types::{
-        assigned::compound::TblExpressionCompound,
-        unassigned::compound::UnassignedTblExpressionCompound,
-    },
+    expressions::types::
+        unassigned::compound::UnassignedTblExpressionCompound
+    ,
     proof_calculus_derived::aliases::propositions::types::{
         assigned::TblProposition, unassigned::UnassignedTblProposition,
     },
@@ -23,10 +22,10 @@ use crate::{
 trait_aliases! {
     // GetPropsIdenticalToProp
     pub trait GetBoundsForTblPropIdenticalToProp<'a,
-        ElemCompound:'a + TblExpressionCompound,
+        ElemProp:'a + TblProposition,
         B:Binder
     > = GetBoundsForPropIdenticalToProp<'a,
-        TblProposition<ElemCompound>,
+        ElemProp,
         B
     >;
 
@@ -39,12 +38,12 @@ trait_aliases! {
         B
     >;
     pub trait GetBoundsForConstructibleTblPropsSubsumedByUprop<'a,
-        MapCompound: 'a + TblExpressionCompound,
+        MapProp: 'a + TblProposition,
         ElemUcompound: 'a + UnassignedTblExpressionCompound,
-        ElemToMapAssignment: PropositionalAssignment<UnassignedTblProposition<ElemUcompound>, TblProposition<MapCompound>>,
+        ElemToMapAssignment: PropositionalAssignment<UnassignedTblProposition<ElemUcompound>, MapProp>,
         B: Binder,
     > = GetBoundsForConstructiblePropsSubsumedByUprop<'a,
-        TblProposition<MapCompound>,
+        MapProp,
         UnassignedTblProposition<ElemUcompound>,
         ElemToMapAssignment,
         B,
@@ -52,10 +51,10 @@ trait_aliases! {
 
     // InsertProp
     pub trait InsertBoundsForTblProp<'elem,
-        ElemCompound: 'elem + TblExpressionCompound,
+        ElemProp: 'elem + TblProposition,
         B: InsertBinder<Self>,
     > = InsertBoundsForProp<'elem,
-        TblProposition<ElemCompound>,
+        ElemProp,
         B
     >;
 }
