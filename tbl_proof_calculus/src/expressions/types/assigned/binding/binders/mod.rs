@@ -17,9 +17,7 @@ use ref_cast::RefCast;
 
 use crate::{
     expressions::types::assigned::{
-        AtomOrCompoundLength,
-        atom::TblExpressionAtom,
-        binding::{
+        AtomOrCompoundLength, TblExpression, atom::TblExpressionAtom, binding::{
             binders::{
                 atom_value::TblExpressionBinderAtomExactValue,
                 compound_length::TblExpressionBinderCompoundExactLength,
@@ -38,10 +36,8 @@ use crate::{
                 get_identical_to_prop::fast_construct::TblFastConstructGetBoundsForPropIdenticalToProp,
                 insert::TblFastConstructInsertionBoundsForProp,
             },
-        },
-        compound::TblExpressionCompound,
-    },
-    proof_calculus_derived::aliases::propositions::types::assigned::TblProposition,
+        }, compound::TblExpressionCompound,
+    }, proof_calculus_derived::aliases::propositions::types::assigned::TblProposition,
 };
 
 pub mod atom_value;
@@ -226,16 +222,16 @@ impl<T: Hash + Eq + Clone> InsertBinder<TblFastConstructInsertionBoundsForProp>
     }
 }
 
-impl<C: TblExpressionCompound, T: Hash + Eq + Clone>
-    GetBinderForPropIdenticalToProp<TblProposition<C>> for TblPropositionBinder<T>
+impl<Expr: TblProposition, T: Hash + Eq + Clone>
+    GetBinderForPropIdenticalToProp<Expr> for TblPropositionBinder<T>
 {
     type DefaultGetBoundsForPropIdenticalToProp<'prop>
         = TblFastConstructGetBoundsForPropIdenticalToProp
     where
-        C: 'prop;
+        Expr: 'prop;
 }
-impl<'prop, C: 'prop + TblExpressionCompound, T: Hash + Eq + Clone>
-    InsertBinderForProp<'prop, TblProposition<C>> for TblPropositionBinder<T>
+impl<'prop, Prop: 'prop + TblProposition, T: Hash + Eq + Clone>
+    InsertBinderForProp<'prop, Prop> for TblPropositionBinder<T>
 {
     type DefaultInsertionBounds = TblFastConstructInsertionBoundsForProp;
 }

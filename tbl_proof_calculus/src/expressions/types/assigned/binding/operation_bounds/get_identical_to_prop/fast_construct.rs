@@ -1,12 +1,8 @@
 use crate::expressions::types::assigned::{
-    TblExpression,
-    at_path_enum::TblExpressionAtPathEnum,
-    binding::bounds::{
+    TblExpression, binding::bounds::{
         TblExpressionBoundAtomExactValue, TblExpressionBoundCompoundExactLength,
         TblExpressionIdentityBound,
-    },
-    compound::TblExpressionCompound,
-    subexpressions::iterators::depth_first::counterclockwise::CounterclockwiseDepthFirstLocatedTblSubexpressionIterator,
+    }, compound::TblExpressionCompound, r#enum::at_path::TblExpressionAtPathEnum, subexpressions::iterators::depth_first::counterclockwise::CounterclockwiseDepthFirstLocatedTblSubexpressionIterator,
 };
 
 /// [PropositionIdentityBounds] for [TblProposition] which is fast to construct
@@ -16,10 +12,10 @@ pub struct TblFastConstructGetBoundsForExprIdenticalToExpr(Box<[TblExpressionIde
 pub type TblFastConstructGetBoundsForPropIdenticalToProp =
     TblFastConstructGetBoundsForExprIdenticalToExpr;
 // Construction
-impl<'a, C: TblExpressionCompound> From<&'a TblExpression<C>>
+impl<'a, Expr: TblExpression> From<&'a Expr>
     for TblFastConstructGetBoundsForPropIdenticalToProp
 {
-    fn from(expr: &'a TblExpression<C>) -> Self {
+    fn from(expr: &'a Expr) -> Self {
         let bounds = CounterclockwiseDepthFirstLocatedTblSubexpressionIterator::new(expr)
             .map(|v| match v.into() {
                 TblExpressionAtPathEnum::Atom(atom) => {
@@ -77,7 +73,7 @@ mod operational_retrieval {
     };
 
     impl<'prop, C: 'prop + TblExpressionCompound, B: GetBinder<TblPropositionIdentityBound>>
-        GetBoundsForPropIdenticalToProp<'prop, TblProposition<C>, B>
+        GetBoundsForPropIdenticalToProp<'prop, TblExpressionCompound<C>, B>
         for TblFastConstructGetBoundsForExprIdenticalToExpr
     {
     }

@@ -46,11 +46,13 @@ mod construction {
         for TblFastConstructGetBoundsForUpropsEquivalentToUprop
     {
         fn from(expr: &'a UnassignedTblExpression<C>) -> Self {
+            // Construct a mapping from variables, to the first [TblSubexpressionInExpressionPath] that they exist at
             let mut first_var_instances: BTreeMap<
                 TblExpressionVariable,
                 TblSubexpressionInExpressionPath,
             > = BTreeMap::new();
             let mut bounds = Vec::new();
+            // Rotate counterclockwise through components of the provided expression
             for expr in
                 CounterclockwiseDepthFirstLocatedUnassignedTblSubexpressionIterator::new(expr)
             {
@@ -87,6 +89,7 @@ mod construction {
                     ),
                 }
             }
+
             Self {
                 get_bounds: bounds.into(),
                 elem_to_map_constructor: Rc::new(first_var_instances.into()),

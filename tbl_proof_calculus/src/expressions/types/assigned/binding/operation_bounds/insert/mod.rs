@@ -5,7 +5,7 @@ use proof_calculus::{
 
 use crate::expressions::types::assigned::{
     TblExpression,
-    at_path_enum::TblExpressionAtPathEnum,
+    at_path::TblExpressionAtPathEnum,
     binding::bounds::{
         TblExpressionBoundAtomExactValue, TblExpressionBoundCompoundExactLength,
         TblExpressionBoundValueDuplicated, TblExpressionInsertionBound,
