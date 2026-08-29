@@ -1,10 +1,7 @@
 use itertools::Itertools;
 
 use crate::expressions::types::assigned::{
-    TblExpression,
-    at_path_enum::TblExpressionAtPathEnum,
-    compound::TblExpressionCompound,
-    subexpressions::{
+    TblExpression, r#enum::{TblExpressionEnum, at_path::TblExpressionAtPathEnum}, subexpressions::{
         LocatedParentOfImmediateSubexpressions, TblSubexpressionInExpression,
         iterators::depth_first::{
             DepthFirstLocatedTblSubexpressionIterator, DepthFirstTblSubexpressionIterator,
@@ -12,26 +9,19 @@ use crate::expressions::types::assigned::{
     },
 };
 
-pub struct CounterclockwiseDepthFirstTblSubexpressionIterator<'a, C: TblExpressionCompound>(
-    DepthFirstTblSubexpressionIterator<
-        'a,
-        C,
-        Vec<&'a TblExpression<C>>,
-        fn(&'a TblExpression<C>) -> Vec<&'a TblExpression<C>>,
-    >,
+pub struct CounterclockwiseDepthFirstTblSubexpressionIterator<'a, Expr: TblExpression>(
+    DepthFirstTblSubexpressionIterator<'a, Expr, Vec<&'a Expr>, fn(&'a Expr) -> Vec<&'a Expr>>,
 );
-impl<'a, C: TblExpressionCompound> CounterclockwiseDepthFirstTblSubexpressionIterator<'a, C> {
-    pub fn new(
-        expr: &'a TblExpression<C>,
-    ) -> CounterclockwiseDepthFirstTblSubexpressionIterator<'a, C> {
+impl<'a, Expr: TblExpression> CounterclockwiseDepthFirstTblSubexpressionIterator<'a, Expr> {
+    pub fn new(expr: &'a Expr) -> CounterclockwiseDepthFirstTblSubexpressionIterator<'a, Expr> {
         CounterclockwiseDepthFirstTblSubexpressionIterator(DepthFirstTblSubexpressionIterator::new(
             expr,
             Self::expansion_helper,
         ))
     }
 
-    fn expansion_helper(expr: &'a TblExpression<C>) -> Vec<&'a TblExpression<C>> {
-        if let TblExpression::Compound(compound) = expr {
+    fn expansion_helper(expr: &'a Expr) -> Vec<&'a Expr> {
+        if let TblExpressionEnum::Compound(compound) = expr.as_enum().as_ref() {
             let mut result = compound
                 .get_immediate_subexpressions()
                 .into_iter()
@@ -39,41 +29,35 @@ impl<'a, C: TblExpressionCompound> CounterclockwiseDepthFirstTblSubexpressionIte
             result.reverse();
             result
         } else {
-            vec![]
+            Vec::new()
         }
     }
 }
-impl<'a, C: TblExpressionCompound> Iterator
-    for CounterclockwiseDepthFirstTblSubexpressionIterator<'a, C>
-{
-    type Item = &'a TblExpression<C>;
+impl<'a, E: TblExpression> Iterator for CounterclockwiseDepthFirstTblSubexpressionIterator<'a, E> {
+    type Item = &'a E;
     fn next(&mut self) -> Option<Self::Item> {
         self.0.next()
     }
 }
 
-pub struct CounterclockwiseDepthFirstLocatedTblSubexpressionIterator<'a, C: TblExpressionCompound>(
+pub struct CounterclockwiseDepthFirstLocatedTblSubexpressionIterator<'a, E: TblExpression>(
     DepthFirstLocatedTblSubexpressionIterator<
         'a,
-        C,
-        Vec<TblSubexpressionInExpression<'a, C>>,
-        fn(TblSubexpressionInExpression<'a, C>) -> Vec<TblSubexpressionInExpression<'a, C>>,
+        E,
+        Vec<TblSubexpressionInExpression<'a, E>>,
+        fn(TblSubexpressionInExpression<'a, E>) -> Vec<TblSubexpressionInExpression<'a, E>>,
     >,
 );
-impl<'a, C: TblExpressionCompound>
-    CounterclockwiseDepthFirstLocatedTblSubexpressionIterator<'a, C>
-{
-    pub fn new(
-        expr: &'a TblExpression<C>,
-    ) -> CounterclockwiseDepthFirstLocatedTblSubexpressionIterator<'a, C> {
+impl<'a, E: TblExpression> CounterclockwiseDepthFirstLocatedTblSubexpressionIterator<'a, E> {
+    pub fn new(expr: &'a E) -> CounterclockwiseDepthFirstLocatedTblSubexpressionIterator<'a, E> {
         CounterclockwiseDepthFirstLocatedTblSubexpressionIterator(
             DepthFirstLocatedTblSubexpressionIterator::new(expr, Self::expansion_helper),
         )
     }
 
     fn expansion_helper(
-        expr: TblSubexpressionInExpression<'a, C>,
-    ) -> Vec<TblSubexpressionInExpression<'a, C>> {
+        expr: TblSubexpressionInExpression<'a, E>,
+    ) -> Vec<TblSubexpressionInExpression<'a, E>> {
         if let TblExpressionAtPathEnum::Compound(compound) = expr.into() {
             let mut result = compound
                 .into_located_immediate_subexpressions()
@@ -82,14 +66,14 @@ impl<'a, C: TblExpressionCompound>
             result.reverse();
             result
         } else {
-            vec![]
+            Vec::new()
         }
     }
 }
-impl<'a, C: TblExpressionCompound> Iterator
-    for CounterclockwiseDepthFirstLocatedTblSubexpressionIterator<'a, C>
+impl<'a, E: TblExpression> Iterator
+    for CounterclockwiseDepthFirstLocatedTblSubexpressionIterator<'a, E>
 {
-    type Item = TblSubexpressionInExpression<'a, C>;
+    type Item = TblSubexpressionInExpression<'a, E>;
     fn next(&mut self) -> Option<Self::Item> {
         self.0.next()
     }
