@@ -1,19 +1,19 @@
 use crate::expressions::types::assigned::{
-    OwnedTblExpressionAtPath, TblExpression, TblExpressionAtPath, compound::TblExpressionCompound,
+    OwnedTblExpressionAtPath, TblExpression, TblExpressionAtPath,
 };
 
 #[derive(Clone)]
-pub struct ExpressionValueCheckError<C1: TblExpressionCompound, Path, C2: TblExpressionCompound> {
-    pub expected_value: TblExpression<C2>,
-    pub expression: OwnedTblExpressionAtPath<C1, Path>,
+pub struct ExpressionValueCheckError<Expr1: TblExpression, Path, Expr2: TblExpression> {
+    pub expected_value: Expr2,
+    pub expression: OwnedTblExpressionAtPath<Expr1, Path>,
 }
-impl<C1: TblExpressionCompound, Path, C2: TblExpressionCompound>
-    ExpressionValueCheckError<C1, Path, C2>
+impl<Expr1: TblExpression, Path, Expr2: TblExpression>
+    ExpressionValueCheckError<Expr1, Path, Expr2>
 {
-    pub fn get_actual_value(&self) -> &TblExpression<C1> {
+    pub fn get_actual_value(&self) -> &Expr1 {
         &self.expression.obj
     }
-    pub fn into_expression(self) -> TblExpression<C1> {
+    pub fn into_expression(self) -> Expr1 {
         self.expression.obj
     }
 }
@@ -21,13 +21,13 @@ impl<C1: TblExpressionCompound, Path, C2: TblExpressionCompound>
 /// Check that the provided [Expression](ExpressionInInference) has an value equal to expected_value, returning an error otherwise
 pub fn assert_expression_value<
     'a,
-    C1: TblExpressionCompound + PartialEq<C2>,
-    Path: Clone,
-    C2: TblExpressionCompound + PartialEq<C1>,
+    Expr1: TblExpression + PartialEq<Expr2>,
+    Expr1Path: Clone,
+    Expr2: TblExpression,
 >(
-    expr: &TblExpressionAtPath<'a, C1, Path>,
-    expected_value: &TblExpression<C2>,
-) -> Result<(), ExpressionValueCheckError<C1, Path, C2>> {
+    expr: &TblExpressionAtPath<'a, Expr1, Expr1Path>,
+    expected_value: &Expr2,
+) -> Result<(), ExpressionValueCheckError<Expr1, Expr1Path, Expr2>> {
     if expr.obj == expected_value {
         Ok(())
     } else {

@@ -27,45 +27,45 @@ use crate::{
     expressions::{
         paths::{
             TblSubexpressionInExpressionPath, immediate::ImmediateTblSubexpressionInExpressionPath,
+        }, types::assigned::{
+            HomogenousTblExpression, OwnedTblExpressionAtPath, TblExpression, TblExpressionAtPath, compound::TblExpressionCompound, r#enum::TblExpressionEnum, subexpressions::{
+                LocatedParentOfImmediateSubexpressions, ParentOfImmediateSubexpressions,
+                ParentOfSubexpressions,
+            },
         },
-        types::assigned::{
-            OwnedTblExpressionAtPath, TblExpression, TblExpressionAtPath,
-            compound::TblExpressionCompound,
-            subexpressions::LocatedParentOfImmediateSubexpressions,
-        },
-    },
-    proof_calculus_derived::path_composites::{
+    }, proof_calculus_derived::path_composites::{
         TblExpressionInInference, TblExpressionInInferencePath,
     },
 };
 
-pub struct ExpressionSubpathError<C: TblExpressionCompound, ParentPath> {
+pub struct ExpressionSubpathError<Expr: TblExpression, ParentPath> {
     pub subpath: TblSubexpressionInExpressionPath,
-    pub expression: OwnedTblExpressionAtPath<C, ParentPath>,
+    pub expression: OwnedTblExpressionAtPath<Expr, ParentPath>,
 }
 
-pub fn format_expression_subpath_error<C: TblExpressionCompound, Path: Display>(
-    err: ExpressionSubpathError<C, Path>,
+pub fn format_expression_subpath_error<Expr: TblExpression, Path: Display>(
+    err: ExpressionSubpathError<Expr, Path>,
 ) -> String {
-    format!(
+    return format!(
         "Expression at {path} has no subexpression at subpath {subpath}",
         path = err.expression.path,
         subpath = err.subpath
-    )
+    );
 }
 
 pub fn expression_subexpression<
     'a,
-    C: TblExpressionCompound,
+    Expr: TblExpression,
     ParentPath: Clone,
+    ExprInner: HomogenousTblExpression,
     JoinedPath: From<(ParentPath, TblSubexpressionInExpressionPath)>,
 >(
-    expression: &'a TblExpressionAtPath<'a, C, ParentPath>,
+    expression: &'a TblExpressionAtPath<'a, Expr, ParentPath>,
     subpath: TblSubexpressionInExpressionPath,
-) -> Result<TblExpressionAtPath<'a, C, JoinedPath>, ExpressionSubpathError<C, ParentPath>> {
-    let result = match expression.obj {
-        TblExpression::Atom(_) => None,
-        TblExpression::Compound(compound) => {
+) -> Result<TblExpressionAtPath<'a, Expr, JoinedPath>, ExpressionSubpathError<Expr, ParentPath>> {
+    let result = match expression.obj.as_enum().as_ref() {
+        TblExpressionEnum::Atom(_) => None,
+        TblExpressionEnum::Compound(compound) => {
             Some(compound.get_located_subexpression(subpath.clone()))
         }
     };
@@ -95,9 +95,15 @@ pub fn expression_subexpression<
      */
 }
 
-pub fn expression_as_slice_in_inference<'a, C: TblExpressionCompound, Path: Clone>(
-    expression: &'a TblExpressionAtPath<'a, C, Path>,
-) -> Result<Box<[TblExpressionInInference<'a, C>]>, ExpressionCheckInatomicError<Path>>
+pub fn expression_as_slice_in_inference<
+    'a,
+    OuterExpr: TblExpression<EnumCompound = C> + ParentOfImmediateSubexpressions<InnerExpr>,
+    C: TblExpressionCompound<InnerExpr = InnerExpr>,
+    InnerExpr: TblExpression,
+    Path: Clone,
+>(
+    expression: &'a TblExpressionAtPath<'a, OuterExpr, Path>,
+) -> Result<Box<[TblExpressionInInference<'a, InnerExpr>]>, ExpressionCheckInatomicError<Path>>
 where
     TblExpressionInInferencePath: From<(Path, ImmediateTblSubexpressionInExpressionPath)>,
 {
@@ -105,13 +111,15 @@ where
 }
 pub fn expression_as_slice<
     'a,
-    C: TblExpressionCompound,
+    OuterExpr: TblExpression + ParentOfImmediateSubexpressions<InnerExpr>,
+    InnerExpr: TblExpression,
     Path: 'a + Clone,
     JoinedPath: From<(Path, ImmediateTblSubexpressionInExpressionPath)>,
 >(
-    expression: &'a TblExpressionAtPath<'a, C, Path>,
-) -> Result<Box<[TblExpressionAtPath<'a, C, JoinedPath>]>, ExpressionCheckInatomicError<Path>> {
-    if let TblExpression::Atom(atom) = expression.obj {
+    expression: &'a TblExpressionAtPath<'a, OuterExpr, Path>,
+) -> Result<Box<[TblExpressionAtPath<'a, InnerExpr, JoinedPath>]>, ExpressionCheckInatomicError<Path>>
+{
+    if let TblExpressionEnum::Atom(atom) = expression.obj.as_enum().as_ref() {
         Err(ExpressionCheckInatomicError(OwnedObjAtPath {
             obj: *atom,
             path: expression.path.clone(),
@@ -125,23 +133,32 @@ pub fn expression_as_slice<
     }
 }
 
-pub fn expression_into_slice_in_inference<'a, C: TblExpressionCompound, Path: 'a + Clone>(
-    expression: TblExpressionAtPath<'a, C, Path>,
-) -> Result<Box<[TblExpressionInInference<'a, C>]>, ExpressionCheckInatomicError<Path>>
+pub fn expression_into_slice_in_inference<
+    'a,
+    Expr: TblExpression + ParentOfImmediateSubexpressions<ExprInner>,
+    ExprPath: 'a + Clone,
+    ExprInner: TblExpression,
+>(
+    expression: TblExpressionAtPath<'a, Expr, ExprPath>,
+) -> Result<Box<[TblExpressionInInference<'a, ExprInner>]>, ExpressionCheckInatomicError<ExprPath>>
 where
-    TblExpressionInInferencePath: From<(Path, ImmediateTblSubexpressionInExpressionPath)>,
+    TblExpressionInInferencePath: From<(ExprPath, ImmediateTblSubexpressionInExpressionPath)>,
 {
     expression_into_slice(expression)
 }
 pub fn expression_into_slice<
     'a,
-    C: TblExpressionCompound,
-    Path: 'a + Clone,
-    JoinedPath: From<(Path, ImmediateTblSubexpressionInExpressionPath)>,
+    Expr: TblExpression + ParentOfImmediateSubexpressions<ExprInner>,
+    ExprPath: 'a + Clone,
+    ExprInner: TblExpression,
+    ExprInnerPath: From<(ExprPath, ImmediateTblSubexpressionInExpressionPath)>,
 >(
-    expression: TblExpressionAtPath<'a, C, Path>,
-) -> Result<Box<[TblExpressionAtPath<'a, C, JoinedPath>]>, ExpressionCheckInatomicError<Path>> {
-    if let TblExpression::Atom(atom) = expression.obj {
+    expression: TblExpressionAtPath<'a, Expr, ExprPath>,
+) -> Result<
+    Box<[TblExpressionAtPath<'a, ExprInner, ExprInnerPath>]>,
+    ExpressionCheckInatomicError<ExprPath>,
+> {
+    if let TblExpressionEnum::Atom(atom) = expression.obj.as_enum().as_ref() {
         Err(ExpressionCheckInatomicError(OwnedObjAtPath {
             obj: *atom,
             path: expression.path,
@@ -157,13 +174,14 @@ pub fn expression_into_slice<
 pub fn expression_as_sized_slice_in_inference<
     'a,
     const EXPECTED_SIZE: usize,
-    C: TblExpressionCompound,
+    Expr: TblExpression + ParentOfImmediateSubexpressions<ExprInner>,
     Path: Clone,
+    ExprInner: TblExpression
 >(
-    expression: &'a TblExpressionAtPath<'a, C, Path>,
+    expression: &'a TblExpressionAtPath<'a, Expr, Path>,
 ) -> Result<
-    Box<[TblExpressionInInference<'a, C>; EXPECTED_SIZE]>,
-    ExpressionLengthCheckError<C, Path>,
+    Box<[TblExpressionInInference<'a, ExprInner>; EXPECTED_SIZE]>,
+    ExpressionLengthCheckError<Expr, Path>,
 >
 where
     TblExpressionInInferencePath: From<(Path, ImmediateTblSubexpressionInExpressionPath)>,
@@ -173,14 +191,15 @@ where
 pub fn expression_as_sized_slice<
     'a,
     const EXPECTED_SIZE: usize,
-    C: TblExpressionCompound,
+    Expr: TblExpression + ParentOfImmediateSubexpressions<ExprInner>,
     Path: Clone,
+    ExprInner: TblExpression,
     JoinedPath: From<(Path, ImmediateTblSubexpressionInExpressionPath)>,
 >(
-    expression: &'a TblExpressionAtPath<'a, C, Path>,
+    expression: &'a TblExpressionAtPath<'a, Expr, Path>,
 ) -> Result<
-    Box<[TblExpressionAtPath<'a, C, JoinedPath>; EXPECTED_SIZE]>,
-    ExpressionLengthCheckError<C, Path>,
+    Box<[TblExpressionAtPath<'a, ExprInner, JoinedPath>; EXPECTED_SIZE]>,
+    ExpressionLengthCheckError<Expr, Path>,
 > {
     Ok(expression_as_slice(expression)
         .map_err(|_| ExpressionLengthCheckError {

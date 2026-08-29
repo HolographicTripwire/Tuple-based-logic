@@ -1,17 +1,19 @@
 use crate::expressions::{
     TblExpressionLength,
     types::assigned::{
-        OwnedTblExpressionAtPath, TblExpressionAtPath, compound::TblExpressionCompound,
+        OwnedTblExpressionAtPath, TblExpression, TblExpressionAtPath,
+        compound::TblExpressionCompound,
     },
 };
 
-pub struct ExpressionLengthEqualityError<C: TblExpressionCompound, Path> {
-    pub expressions: Box<[OwnedTblExpressionAtPath<C, Path>]>,
+pub struct ExpressionLengthEqualityError<Expr: TblExpression, Path> {
+    pub expressions: Box<[OwnedTblExpressionAtPath<Expr, Path>]>,
 }
 /// Check that the provided [Expressions](ExpressionInInference) have equal length, returning an error otherwise
-pub fn assert_expression_length_equality<'a, C: TblExpressionCompound, Path: Clone>(
-    exprs: &[&'a TblExpressionAtPath<'a, C, Path>],
-) -> Result<TblExpressionLength, ExpressionLengthEqualityError<C, Path>> {
+// TODO: Investigate possibility of allowing multiple different types
+pub fn assert_expression_length_equality<'a, Expr: TblExpression, Path: Clone>(
+    exprs: &[&'a TblExpressionAtPath<'a, Expr, Path>],
+) -> Result<TblExpressionLength, ExpressionLengthEqualityError<Expr, Path>> {
     let mut iter = exprs.iter().map(|o| o.obj.len());
     let first_length = iter
         .next()
@@ -26,23 +28,22 @@ pub fn assert_expression_length_equality<'a, C: TblExpressionCompound, Path: Clo
     Ok(first_length)
 }
 
-pub struct FixedLengthExpressionLengthEqualityError<const N: usize, C: TblExpressionCompound, Path>
-{
-    pub expressions: [OwnedTblExpressionAtPath<C, Path>; N],
+pub struct FixedLengthExpressionLengthEqualityError<const N: usize, Expr: TblExpression, Path> {
+    pub expressions: [OwnedTblExpressionAtPath<Expr, Path>; N],
 }
 /// Check that the provided [Expressions](ExpressionInInference) have equal length, returning an error otherwise
 pub fn assert_fixed_length_expression_length_equality<
     'a,
     const N: usize,
-    C: TblExpressionCompound,
+    Expr: TblExpression,
     Path: Clone,
 >(
-    exprs: &[&'a TblExpressionAtPath<'a, C, Path>; N],
-) -> Result<TblExpressionLength, FixedLengthExpressionLengthEqualityError<N, C, Path>> {
+    exprs: &[&'a TblExpressionAtPath<'a, Expr, Path>; N],
+) -> Result<TblExpressionLength, FixedLengthExpressionLengthEqualityError<N, Expr, Path>> {
     if N == 0 {
         panic!("Cannot check length equality for zero expressions")
     }
-    let mut output = [TblExpressionLength::Unit; N]; // Initialize the output array
+    let mut output = [TblExpressionLength::Atomic; N]; // Initialize the output array
     for i in 0..N {
         output[i] = exprs[i].obj.len();
         // Throw error if atomicities are not equal

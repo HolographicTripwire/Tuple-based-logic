@@ -4,22 +4,29 @@ use crate::expressions::types::assigned::{
     TblExpression, TblExpressionAtPath,
     atom::OwnedTblExpressionAtomAtPath,
     compound::{OwnedTblExpressionCompoundAtPath, TblExpressionCompound},
+    r#enum::TblExpressionEnum,
 };
 
 #[derive(Clone, PartialEq, Eq, Hash, Debug)]
 pub struct ExpressionCheckAtomicError<C: TblExpressionCompound, Path>(
     pub OwnedTblExpressionCompoundAtPath<C, Path>,
 );
-impl<C: TblExpressionCompound, Path> ExpressionCheckAtomicError<C, Path> {
-    pub fn into_expression(self) -> TblExpression<C> {
-        TblExpression::Compound(self.0.obj)
+impl<P: TblExpressionCompound, Path> ExpressionCheckAtomicError<P, Path> {
+    pub fn into_expression(self) -> TblExpressionEnum<P> {
+        TblExpressionEnum::Compound(self.0.obj)
     }
 }
 
-pub fn assert_expression_atomic<'a, C: TblExpressionCompound, Path: Clone>(
-    expr: &TblExpressionAtPath<'a, C, Path>,
+pub fn assert_expression_atomic<
+    'a,
+    C: TblExpressionCompound,
+    Expr: TblExpression<EnumCompound = C>,
+    Path: Clone,
+>(
+    expr: &TblExpressionAtPath<'a, Expr, Path>,
 ) -> Result<(), ExpressionCheckAtomicError<C, Path>> {
-    if let TblExpression::Compound(c) = expr.obj {
+    // Todo: consider whether there's a more efficient way to do the .as_enum().as_ref() part of this conversion, as well as other conversions with a similar structure
+    if let TblExpressionEnum::Compound(c) = expr.obj.as_enum().as_ref() {
         Err(ExpressionCheckAtomicError(OwnedObjAtPath {
             obj: c.clone(),
             path: expr.path.clone(),
@@ -32,8 +39,8 @@ pub fn assert_expression_atomic<'a, C: TblExpressionCompound, Path: Clone>(
 #[derive(Clone, PartialEq, Eq, Hash, Debug)]
 pub struct ExpressionCheckInatomicError<Path>(pub OwnedTblExpressionAtomAtPath<Path>);
 impl<Path> ExpressionCheckInatomicError<Path> {
-    pub fn into_expression<C: TblExpressionCompound>(self) -> TblExpression<C> {
-        TblExpression::Atom(self.0.obj)
+    pub fn into_expression<C: TblExpressionCompound>(self) -> TblExpressionEnum<C> {
+        TblExpressionEnum::Atom(self.0.obj)
     }
 }
 
@@ -52,29 +59,30 @@ impl<C: TblExpressionCompound, Path> ExpressionAtomicityCheckError<C, Path> {
     pub fn get_actual_atomicity(&self) -> bool {
         !self.get_expected_atomicity()
     }
-    pub fn into_expression(self) -> TblExpression<C> {
+    pub fn into_expression(self) -> TblExpressionEnum<C> {
         match self {
             ExpressionAtomicityCheckError::ExpectedCompoundFoundAtom(atom) => {
-                TblExpression::Atom(atom.obj)
+                TblExpressionEnum::Atom(atom.obj)
             }
             ExpressionAtomicityCheckError::ExpectedAtomFoundCompound(compound) => {
-                TblExpression::Compound(compound.obj)
+                TblExpressionEnum::Compound(compound.obj)
             }
         }
     }
 }
 
 /// Check that the provided [Expression](ExpressionInInference) has an atomicty equal to expected_atomicity, returning an error otherwise
-pub fn assert_expression_atomicity<'a, C, Path>(
-    expr: &TblExpressionAtPath<'a, C, Path>,
+pub fn assert_expression_atomicity<'a, C, Expr, Path>(
+    expr: &TblExpressionAtPath<'a, Expr, Path>,
     expected_atomicity: bool,
 ) -> Result<(), ExpressionAtomicityCheckError<C, Path>>
 where
     C: TblExpressionCompound,
+    Expr: TblExpression<EnumCompound = C>,
     Path: Clone,
 {
-    match expr.obj {
-        TblExpression::Atom(atom) => {
+    match expr.obj.as_enum().as_ref() {
+        TblExpressionEnum::Atom(atom) => {
             if expected_atomicity == true {
                 Ok(())
             } else {
@@ -86,7 +94,7 @@ where
                 ))
             }
         }
-        TblExpression::Compound(compound) => {
+        TblExpressionEnum::Compound(compound) => {
             if expected_atomicity == false {
                 Ok(())
             } else {

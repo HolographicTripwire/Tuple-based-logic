@@ -1,15 +1,15 @@
 use crate::expressions::types::assigned::{
     OwnedTblExpressionAtPath, TblExpression, TblExpressionAtPath, atom::TblExpressionAtom,
-    compound::TblExpressionCompound,
+    r#enum::TblExpressionEnum,
 };
 
-pub struct ExpressionValueEqualityError<C: TblExpressionCompound, Path> {
-    pub expressions: Box<[OwnedTblExpressionAtPath<C, Path>]>,
+pub struct ExpressionValueEqualityError<Expr: TblExpression, Path> {
+    pub expressions: Box<[OwnedTblExpressionAtPath<Expr, Path>]>,
 }
 /// Check that the provided [Expressions](OwnedExpressionInProof) have equal value, returning an error otherwise
-pub fn assert_expression_value_equality<'a, C: TblExpressionCompound, Path: Clone>(
-    exprs: &[&'a TblExpressionAtPath<'a, C, Path>],
-) -> Result<TblExpression<C>, ExpressionValueEqualityError<C, Path>> {
+pub fn assert_expression_value_equality<'a, Expr: TblExpression, Path: Clone>(
+    exprs: &[&'a TblExpressionAtPath<'a, Expr, Path>],
+) -> Result<Expr, ExpressionValueEqualityError<Expr, Path>> {
     let mut iter = exprs.iter().map(|o| o.obj);
     let first_value = iter
         .next()
@@ -24,30 +24,29 @@ pub fn assert_expression_value_equality<'a, C: TblExpressionCompound, Path: Clon
     Ok(first_value.clone())
 }
 
-pub struct FixedLengthExpressionValueEqualityError<const N: usize, C: TblExpressionCompound, Path> {
-    pub expressions: [OwnedTblExpressionAtPath<C, Path>; N],
+pub struct FixedLengthExpressionValueEqualityError<const N: usize, Expr: TblExpression, Path> {
+    pub expressions: [OwnedTblExpressionAtPath<Expr, Path>; N],
 }
 /// Check that the provided [Expressions](ExpressionInInference) have equal length, returning an error otherwise
 pub fn assert_fixed_length_expression_value_equality<
     'a,
     const N: usize,
-    C: TblExpressionCompound,
+    Expr: TblExpression,
     Path: Clone,
 >(
-    exprs: &[&'a TblExpressionAtPath<'a, C, Path>; N],
-) -> Result<TblExpression<C>, FixedLengthExpressionValueEqualityError<N, C, Path>> {
+    exprs: &[&'a TblExpressionAtPath<'a, Expr, Path>; N],
+) -> Result<Expr, FixedLengthExpressionValueEqualityError<N, Expr, Path>> {
     if N == 0 {
         panic!("Cannot check value equality for zero expressions")
     }
-    let mut output = [&TblExpression::Atom(TblExpressionAtom(0)); N]; // Initialize the output array
-    for i in 0..N {
-        output[i] = exprs[i].obj;
+    let mut output = [&TblExpressionEnum::Atom(TblExpressionAtom(0)); N]; // Initialize the output array
+    for i in 1..N {
         // Throw error if atomicities are not equal
-        if output[i] != output[0] {
+        if exprs[i].obj != exprs[0].obj {
             return Err(FixedLengthExpressionValueEqualityError {
                 expressions: exprs.clone().map(|x| (*x).clone().into()),
             });
         }
     }
-    Ok(output[0].clone())
+    Ok(exprs[0].obj.clone())
 }

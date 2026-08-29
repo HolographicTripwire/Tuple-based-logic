@@ -1,14 +1,14 @@
 use crate::expressions::types::assigned::{
-    OwnedTblExpressionAtPath, TblExpressionAtPath, compound::TblExpressionCompound,
+    OwnedTblExpressionAtPath, TblExpression, TblExpressionAtPath, compound::TblExpressionCompound,
 };
 
-pub struct ExpressionAtomicityEqualityError<C: TblExpressionCompound, Path> {
-    pub expressions: Box<[OwnedTblExpressionAtPath<C, Path>]>,
+pub struct ExpressionAtomicityEqualityError<Expr: TblExpression, Path> {
+    pub expressions: Box<[OwnedTblExpressionAtPath<Expr, Path>]>,
 }
 /// Check that the provided [Expressions](ExpressionInInference) have equal atomicity, returning an error otherwise
-pub fn assert_expression_atomicity_equality<'a, C: TblExpressionCompound, Path: Clone>(
-    exprs: &[&'a TblExpressionAtPath<'a, C, Path>],
-) -> Result<bool, ExpressionAtomicityEqualityError<C, Path>> {
+pub fn assert_expression_atomicity_equality<'a, Expr: TblExpression, Path: Clone>(
+    exprs: &[&'a TblExpressionAtPath<'a, Expr, Path>],
+) -> Result<bool, ExpressionAtomicityEqualityError<Expr, Path>> {
     let mut iter = exprs.iter().map(|o| o.obj.is_atom());
     let first_atomicity = iter
         .next()
@@ -23,18 +23,15 @@ pub fn assert_expression_atomicity_equality<'a, C: TblExpressionCompound, Path: 
     Ok(first_atomicity)
 }
 
-pub struct FixedLengthExpressionAtomicityEqualityError<
-    const N: usize,
-    C: TblExpressionCompound,
-    Path,
-> {
-    pub expressions: [OwnedTblExpressionAtPath<C, Path>; N],
+pub struct FixedLengthExpressionAtomicityEqualityError<const N: usize, Expr: TblExpression, Path> {
+    pub expressions: [OwnedTblExpressionAtPath<Expr, Path>; N],
 }
 /// Check that the provided [Expressions](ExpressionInInference) have equal unitarity, returning an error otherwise
-pub fn assert_fixed_length_expression_atomicity_equality<'a, const N: usize, C, Path>(
-    exprs: &[&'a TblExpressionAtPath<'a, C, Path>; N],
-) -> Result<bool, FixedLengthExpressionAtomicityEqualityError<N, C, Path>>
+pub fn assert_fixed_length_expression_atomicity_equality<'a, const N: usize, C, Expr, Path>(
+    exprs: &[&'a TblExpressionAtPath<'a, Expr, Path>; N],
+) -> Result<bool, FixedLengthExpressionAtomicityEqualityError<N, Expr, Path>>
 where
+    Expr: TblExpression<EnumCompound = C>,
     C: TblExpressionCompound,
     Path: Clone,
 {

@@ -6,13 +6,13 @@ use crate::expressions::types::assigned::{
     OwnedTblExpressionAtPath, TblExpression, TblExpressionAtPath, compound::TblExpressionCompound,
 };
 
-pub struct ExpressionLengthInequalityError<C: TblExpressionCompound, Path> {
-    pub expressions: Vec<OwnedObjAtPath<TblExpression<C>, Path>>,
+pub struct ExpressionLengthInequalityError<Expr: TblExpression, Path> {
+    pub expressions: Vec<OwnedObjAtPath<Expr, Path>>,
 }
 /// Check that the provided [Expressions](ExpressionInInference) have inequal length, returning an error otherwise
-pub fn assert_expression_length_inequality<'a, C: TblExpressionCompound, Path: Clone>(
-    exprs: &[&'a TblExpressionAtPath<'a, C, Path>],
-) -> Result<(), ExpressionLengthInequalityError<C, Path>> {
+pub fn assert_expression_length_inequality<'a, Expr: TblExpression, Path: Clone>(
+    exprs: &[&'a TblExpressionAtPath<'a, Expr, Path>],
+) -> Result<(), ExpressionLengthInequalityError<Expr, Path>> {
     if exprs.len() == 0 {
         panic!("Cannot check length inequality for zero expressions")
     }
@@ -28,22 +28,18 @@ pub fn assert_expression_length_inequality<'a, C: TblExpressionCompound, Path: C
     Ok(())
 }
 
-pub struct FixedLengthExpressionLengthInequalityError<
-    const N: usize,
-    C: TblExpressionCompound,
-    Path,
-> {
-    pub expressions: [OwnedTblExpressionAtPath<C, Path>; N],
+pub struct FixedLengthExpressionLengthInequalityError<const N: usize, Expr: TblExpression, Path> {
+    pub expressions: [OwnedTblExpressionAtPath<Expr, Path>; N],
 }
 /// Check that the provided [Expressions](ExpressionInInference) have inequal length, returning an error otherwise
 pub fn assert_fixed_length_expression_length_inequality<
     'a,
     const N: usize,
-    C: TblExpressionCompound,
+    Expr: TblExpression,
     Path: Clone,
 >(
-    exprs: &[&'a TblExpressionAtPath<'a, C, Path>; N],
-) -> Result<(), FixedLengthExpressionLengthInequalityError<N, C, Path>> {
+    exprs: &[&'a TblExpressionAtPath<'a, Expr, Path>; N],
+) -> Result<(), FixedLengthExpressionLengthInequalityError<N, Expr, Path>> {
     if N == 0 {
         panic!("Cannot check length inequality for zero expressions")
     }
