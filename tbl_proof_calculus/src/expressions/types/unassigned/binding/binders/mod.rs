@@ -50,7 +50,6 @@ use crate::{
                     insert::TblFastConstructInsertionBoundsForUprop,
                 },
             },
-            compound::UnassignedTblExpressionCompound,
             variable::TblExpressionVariable,
         },
     },
@@ -286,17 +285,17 @@ impl<T: Hash + Eq + Clone> InsertBinder<TblFastConstructInsertionBoundsForUprop>
     }
 }
 
-impl<C: UnassignedTblExpressionCompound, T: Hash + Eq + Clone>
-    GetBinderForUpropIdenticalToUprop<UnassignedTblProposition<C>>
+impl<Prop: UnassignedTblProposition, T: Hash + Eq + Clone>
+    GetBinderForUpropIdenticalToUprop<Prop>
     for UnassignedTblPropositionBinder<T>
 {
     type DefaultGetBoundsForPropIdenticalToProp<'prop>
         = TblFastConstructGetBoundsForUpropIdenticalToUprop
     where
-        C: 'prop;
+        Prop: 'prop;
 }
-impl<'prop, C: 'prop + UnassignedTblExpressionCompound, T: Hash + Eq + Clone>
-    InsertBinderForUprop<'prop, UnassignedTblProposition<C>> for UnassignedTblPropositionBinder<T>
+impl<'prop, Prop: 'prop + UnassignedTblProposition, T: Hash + Eq + Clone>
+    InsertBinderForUprop<'prop, Prop> for UnassignedTblPropositionBinder<T>
 {
     type DefaultInsertionBounds = TblFastConstructInsertionBoundsForUprop;
 }

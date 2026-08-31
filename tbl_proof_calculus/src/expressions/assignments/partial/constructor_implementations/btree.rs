@@ -90,7 +90,7 @@ mod usage {
     use proof_calculus::propositions::assignments::PartialPropositionalAssignmentConstructor;
 
     use crate::{
-        expressions::{
+        expressions::
             assignments::{
                 full::constructor_implementations::btree::BTreeTblExpressionAssignmentConstructor,
                 partial::implementations::{
@@ -99,33 +99,28 @@ mod usage {
                     },
                     dense::DenseTblPartialPropositionAssignment,
                 },
-            },
-            types::unassigned::{
-                UnassignedTblExpression, compound::UnassignedTblExpressionCompound,
-                subexpressions::ParentOfUnassignedSubexpressions,
-            },
-        },
-        proof_calculus_derived::aliases::propositions::types::unassigned::UnassignedTblProposition,
+            }
+            
+        , proof_calculus_derived::aliases::propositions::types::unassigned::UnassignedTblProposition,
     };
 
     impl<
-        PreAssignmentUcompound: UnassignedTblExpressionCompound,
-        PostAssignmentUcompound: UnassignedTblExpressionCompound
-            + for<'a> From<&'a PreAssignmentUcompound>
-            + for<'a> From<&'a PostAssignmentUcompound>
-            + FromIterator<UnassignedTblExpression<PostAssignmentUcompound>>,
+        PreAssignmentUprop: UnassignedTblProposition,
+        PostAssignmentUprop: UnassignedTblProposition
+            + for<'a> From<&'a PreAssignmentUprop>
+            + for<'a> From<&'a PostAssignmentUprop>
     >
         PartialPropositionalAssignmentConstructor<
-            UnassignedTblProposition<PreAssignmentUcompound>,
-            UnassignedTblProposition<PostAssignmentUcompound>,
-            BTreeTblPartialPropositionAssignment<PostAssignmentUcompound>,
+            PreAssignmentUprop,
+            PostAssignmentUprop,
+            BTreeTblPartialPropositionAssignment<PostAssignmentUprop>,
         > for BTreeTblExpressionAssignmentConstructor
     {
         type Error = ();
         fn try_construct(
             &self,
-            prop: &UnassignedTblExpression<PostAssignmentUcompound>,
-        ) -> Result<BTreeTblPartialExpressionAssignment<PostAssignmentUcompound>, ()> {
+            prop: &PostAssignmentUprop,
+        ) -> Result<BTreeTblPartialExpressionAssignment<PostAssignmentUprop>, ()> {
             let inner: BTreeMap<_, _> = self
                 .0
                 .iter()
@@ -144,23 +139,22 @@ mod usage {
         }
     }
     impl<
-        PreAssignmentUcompound: UnassignedTblExpressionCompound,
-        PostAssignmentUcompound: UnassignedTblExpressionCompound
-            + for<'a> From<&'a PreAssignmentUcompound>
-            + for<'a> From<&'a PostAssignmentUcompound>
-            + FromIterator<UnassignedTblExpression<PostAssignmentUcompound>>,
+        PreAssignmentUprop: UnassignedTblProposition,
+        PostAssignmentUprop: UnassignedTblProposition
+            + for<'a> From<&'a PreAssignmentUprop>
+            + for<'a> From<&'a PostAssignmentUprop>
     >
         PartialPropositionalAssignmentConstructor<
-            UnassignedTblProposition<PreAssignmentUcompound>,
-            UnassignedTblProposition<PostAssignmentUcompound>,
-            DenseTblPartialPropositionAssignment<PostAssignmentUcompound>,
+            PreAssignmentUprop,
+            PostAssignmentUprop,
+            DenseTblPartialPropositionAssignment<PostAssignmentUprop>,
         > for BTreeTblExpressionAssignmentConstructor
     {
         type Error = ();
         fn try_construct(
             &self,
-            prop: &UnassignedTblProposition<PostAssignmentUcompound>,
-        ) -> Result<DenseTblPartialPropositionAssignment<PostAssignmentUcompound>, ()> {
+            prop: &PostAssignmentUprop,
+        ) -> Result<DenseTblPartialPropositionAssignment<PostAssignmentUprop>, ()> {
             let values: Vec<_> = self
                 .0
                 .iter()

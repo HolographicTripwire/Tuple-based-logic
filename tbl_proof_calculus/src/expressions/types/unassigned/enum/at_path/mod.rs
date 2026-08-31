@@ -6,7 +6,7 @@ use crate::{
         compound::{OwnedTblExpressionCompoundAtPath, TblExpressionCompoundAtPath},
     },
     expressions::types::unassigned::{
-        OwnedUnassignedTblExpressionAtPath, UnassignedTblExpression, UnassignedTblExpressionAtPath,
+        OwnedUnassignedTblExpressionAtPath, UnassignedTblExpressionEnum, UnassignedTblExpressionAtPath,
         compound::{
             OwnedUnassignedTblExpressionCompoundAtPath, UnassignedTblExpressionCompound,
             UnassignedTblExpressionCompoundAtPath,
@@ -16,7 +16,6 @@ use crate::{
 };
 
 mod with_path_specified;
-pub use with_path_specified::*;
 
 pub enum UnassignedTblExpressionAtPathEnum<'a, C: UnassignedTblExpressionCompound, Path> {
     Atom(TblExpressionAtomAtPath<'a, Path>),
@@ -84,17 +83,17 @@ impl<'a, C: UnassignedTblExpressionCompound, Path> TryInto<TblExpressionVariable
 impl<'a, C: UnassignedTblExpressionCompound, Path> From<UnassignedTblExpressionAtPath<'a, C, Path>>
     for UnassignedTblExpressionAtPathEnum<'a, C, Path>
 {
-    fn from(value: ObjAtPath<'a, UnassignedTblExpression<C>, Path>) -> Self {
+    fn from(value: ObjAtPath<'a, UnassignedTblExpressionEnum<C>, Path>) -> Self {
         match value.obj {
-            UnassignedTblExpression::Atom(atom) => Self::Atom(ObjAtPath {
+            UnassignedTblExpressionEnum::Atom(atom) => Self::Atom(ObjAtPath {
                 obj: atom,
                 path: value.path,
             }),
-            UnassignedTblExpression::Compound(compound) => Self::Compound(ObjAtPath {
+            UnassignedTblExpressionEnum::Compound(compound) => Self::Compound(ObjAtPath {
                 obj: compound,
                 path: value.path,
             }),
-            UnassignedTblExpression::Variable(variable) => Self::Variable(ObjAtPath {
+            UnassignedTblExpressionEnum::Variable(variable) => Self::Variable(ObjAtPath {
                 obj: variable,
                 path: value.path,
             }),
@@ -153,20 +152,20 @@ impl<C: UnassignedTblExpressionCompound, Path> TryInto<OwnedTblExpressionCompoun
 }
 
 impl<C: UnassignedTblExpressionCompound, Path>
-    From<OwnedObjAtPath<UnassignedTblExpression<C>, Path>>
+    From<OwnedObjAtPath<UnassignedTblExpressionEnum<C>, Path>>
     for OwnedUnassignedTblExpressionAtPathEnum<C, Path>
 {
-    fn from(value: OwnedObjAtPath<UnassignedTblExpression<C>, Path>) -> Self {
+    fn from(value: OwnedObjAtPath<UnassignedTblExpressionEnum<C>, Path>) -> Self {
         match value.obj {
-            UnassignedTblExpression::Atom(atom) => Self::Atomic(OwnedObjAtPath {
+            UnassignedTblExpressionEnum::Atom(atom) => Self::Atomic(OwnedObjAtPath {
                 obj: atom,
                 path: value.path,
             }),
-            UnassignedTblExpression::Compound(compound) => Self::Compound(OwnedObjAtPath {
+            UnassignedTblExpressionEnum::Compound(compound) => Self::Compound(OwnedObjAtPath {
                 obj: compound,
                 path: value.path,
             }),
-            UnassignedTblExpression::Variable(variable) => Self::Variable(OwnedObjAtPath {
+            UnassignedTblExpressionEnum::Variable(variable) => Self::Variable(OwnedObjAtPath {
                 obj: variable,
                 path: value.path,
             }),
@@ -176,18 +175,18 @@ impl<C: UnassignedTblExpressionCompound, Path>
 impl<C: UnassignedTblExpressionCompound, Path> Into<OwnedUnassignedTblExpressionAtPath<C, Path>>
     for OwnedUnassignedTblExpressionAtPathEnum<C, Path>
 {
-    fn into(self) -> OwnedObjAtPath<UnassignedTblExpression<C>, Path> {
+    fn into(self) -> OwnedObjAtPath<UnassignedTblExpressionEnum<C>, Path> {
         match self {
             Self::Atomic(inner) => OwnedObjAtPath {
-                obj: UnassignedTblExpression::Atom(inner.obj),
+                obj: UnassignedTblExpressionEnum::Atom(inner.obj),
                 path: inner.path,
             },
             Self::Compound(inner) => OwnedObjAtPath {
-                obj: UnassignedTblExpression::Compound(inner.obj),
+                obj: UnassignedTblExpressionEnum::Compound(inner.obj),
                 path: inner.path,
             },
             Self::Variable(inner) => OwnedObjAtPath {
-                obj: UnassignedTblExpression::Variable(inner.obj),
+                obj: UnassignedTblExpressionEnum::Variable(inner.obj),
                 path: inner.path,
             },
         }

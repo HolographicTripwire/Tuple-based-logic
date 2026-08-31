@@ -171,46 +171,38 @@ mod usage {
     use itertools::Itertools;
     use proof_calculus::propositions::assignments::PropositionalAssignmentConstructor;
 
-    use crate::{
-        expressions::{
+    use crate::{expressions::{
             assignments::full::{
                 constructor_implementations::btree::BTreeTblExpressionAssignmentConstructor,
                 implementations::btree::{
                     BTreeTblExpressionAssignment, BTreeTblPropositionAssignment,
                 },
-            },
-            types::{
-                assigned::{
-                    TblExpression, compound::TblExpressionCompound,
-                    subexpressions::ParentOfSubexpressions,
-                },
-                unassigned::compound::UnassignedTblExpressionCompound,
-            },
-        },
-        proof_calculus_derived::aliases::propositions::types::{
-            assigned::TblProposition, unassigned::UnassignedTblProposition,
-        },
-    };
+            }, types::
+                assigned::
+                    TblExpression
+                
+            ,
+        }, proof_calculus_derived::aliases::propositions::types::{assigned::TblProposition, unassigned::UnassignedTblProposition}}
+    ;
 
     impl<
-        C: TblExpressionCompound + for<'a> From<&'a PostAssignmentCompound>,
-        PreAssignmentUcompound: UnassignedTblExpressionCompound,
-        PostAssignmentProp: TblExpressionCompound
-            + for<'a> From<&'a C>
-            + for<'a> From<&'a PreAssignmentUcompound>
-            + FromIterator<PostAssignmentProp>,
+        Expr: TblExpression + for<'a> From<&'a PostAssignmentProp>,
+        PreAssignmentUprop: UnassignedTblProposition,
+        PostAssignmentProp: TblProposition
+            + for<'a> From<&'a Expr>
+            + for<'a> From<&'a PreAssignmentUprop>
     >
         PropositionalAssignmentConstructor<
-            UnassignedTblProposition<PreAssignmentUcompound>,
+            PreAssignmentUprop,
             PostAssignmentProp,
-            BTreeTblPropositionAssignment<C>,
+            BTreeTblPropositionAssignment<Expr>,
         > for BTreeTblExpressionAssignmentConstructor
     {
         type Error = ();
         fn try_construct(
             &self,
             prop: &PostAssignmentProp,
-        ) -> Result<BTreeTblPropositionAssignment<C>, ()> {
+        ) -> Result<BTreeTblPropositionAssignment<Expr>, ()> {
             let inner: BTreeMap<_, _> = self
                 .0
                 .iter()

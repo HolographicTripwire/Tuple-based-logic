@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use crate::expressions::types::assigned::{RcTblExpression, binding::binders::TblExpressionBinder};
+use crate::expressions::types::assigned::{binding::binders::TblExpressionBinder, r#enum::RcTblExpression};
 
 mod atomic;
 

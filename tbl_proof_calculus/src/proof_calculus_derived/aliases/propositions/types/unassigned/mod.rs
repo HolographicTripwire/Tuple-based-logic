@@ -1,11 +1,13 @@
 use proof_calculus::propositions::types::unassigned::UnassignedProposition;
 
-use crate::expressions::types::unassigned::{
-    UnassignedTblExpression, compound::UnassignedTblExpressionCompound,
-};
+use crate::expressions::types::unassigned::
+    UnassignedTblExpression
+;
+
+use trait_aliases::trait_aliases;
 
 pub mod binding;
 
-pub type UnassignedTblProposition<C> = UnassignedTblExpression<C>;
-
-impl<C: UnassignedTblExpressionCompound> UnassignedProposition for UnassignedTblProposition<C> {}
+trait_aliases!{
+    pub trait UnassignedTblProposition = UnassignedTblExpression + UnassignedProposition;
+}

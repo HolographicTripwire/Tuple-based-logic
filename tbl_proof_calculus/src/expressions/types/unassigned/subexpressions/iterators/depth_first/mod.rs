@@ -5,7 +5,7 @@ use path_lib::iterators::depth_first::{
 use crate::expressions::{
     paths::TblSubexpressionInExpressionPath,
     types::unassigned::{
-        UnassignedTblExpression, compound::UnassignedTblExpressionCompound,
+        UnassignedTblExpressionEnum, compound::UnassignedTblExpressionCompound,
         subexpressions::UnassignedTblSubexpressionInExpression,
     },
 };
@@ -16,28 +16,28 @@ pub mod counterclockwise;
 pub struct DepthFirstUnassignedTblSubexpressionIterator<
     'a,
     C: UnassignedTblExpressionCompound,
-    I: IntoIterator<Item = &'a UnassignedTblExpression<C>>,
-    F: Fn(&'a UnassignedTblExpression<C>) -> I,
->(DepthFirstObjAtPathIterator<'a, UnassignedTblExpression<C>, I, F>);
+    I: IntoIterator<Item = &'a UnassignedTblExpressionEnum<C>>,
+    F: Fn(&'a UnassignedTblExpressionEnum<C>) -> I,
+>(DepthFirstObjAtPathIterator<'a, UnassignedTblExpressionEnum<C>, I, F>);
 impl<
     'a,
     C: UnassignedTblExpressionCompound,
-    I: IntoIterator<Item = &'a UnassignedTblExpression<C>>,
-    F: Fn(&'a UnassignedTblExpression<C>) -> I,
+    I: IntoIterator<Item = &'a UnassignedTblExpressionEnum<C>>,
+    F: Fn(&'a UnassignedTblExpressionEnum<C>) -> I,
 > DepthFirstUnassignedTblSubexpressionIterator<'a, C, I, F>
 {
-    pub fn new(expr: &'a UnassignedTblExpression<C>, expander: F) -> Self {
+    pub fn new(expr: &'a UnassignedTblExpressionEnum<C>, expander: F) -> Self {
         Self(DepthFirstObjAtPathIterator::new(expr, expander))
     }
 }
 impl<
     'a,
     C: UnassignedTblExpressionCompound,
-    I: IntoIterator<Item = &'a UnassignedTblExpression<C>>,
-    F: Fn(&'a UnassignedTblExpression<C>) -> I,
+    I: IntoIterator<Item = &'a UnassignedTblExpressionEnum<C>>,
+    F: Fn(&'a UnassignedTblExpressionEnum<C>) -> I,
 > Iterator for DepthFirstUnassignedTblSubexpressionIterator<'a, C, I, F>
 {
-    type Item = &'a UnassignedTblExpression<C>;
+    type Item = &'a UnassignedTblExpressionEnum<C>;
     fn next(&mut self) -> Option<Self::Item> {
         self.0.next()
     }
@@ -51,7 +51,7 @@ pub struct DepthFirstLocatedUnassignedTblSubexpressionIterator<
 >(
     DepthFirstLocatedObjAtPathIterator<
         'a,
-        UnassignedTblExpression<C>,
+        UnassignedTblExpressionEnum<C>,
         TblSubexpressionInExpressionPath,
         I,
         F,
@@ -64,7 +64,7 @@ impl<
     F: Fn(UnassignedTblSubexpressionInExpression<'a, C>) -> I,
 > DepthFirstLocatedUnassignedTblSubexpressionIterator<'a, C, I, F>
 {
-    pub fn new(expr: &'a UnassignedTblExpression<C>, expander: F) -> Self {
+    pub fn new(expr: &'a UnassignedTblExpressionEnum<C>, expander: F) -> Self {
         Self(DepthFirstLocatedObjAtPathIterator::new(
             UnassignedTblSubexpressionInExpression {
                 obj: expr,

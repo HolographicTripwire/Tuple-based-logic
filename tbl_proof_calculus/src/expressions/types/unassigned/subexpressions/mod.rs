@@ -4,7 +4,7 @@ use path_lib_proc_macros::generate_parent_of_children_trait;
 use crate::expressions::{
     paths::TblSubexpressionInExpressionPath,
     types::unassigned::{
-        UnassignedTblExpression, compound::UnassignedTblExpressionCompound,
+        UnassignedTblExpressionEnum, compound::UnassignedTblExpressionCompound,
         variable::TblExpressionVariable,
     },
 };
@@ -18,14 +18,14 @@ pub type OwnedTblExpressionVariableInExpression =
     OwnedObjAtPath<TblExpressionVariable, TblSubexpressionInExpressionPath>;
 
 generate_parent_of_children_trait! {
-    UnassignedTblExpression<C>, TblSubexpressionInExpressionPath, (C: UnassignedTblExpressionCompound),
+    UnassignedTblExpressionEnum<C>, TblSubexpressionInExpressionPath, (C: UnassignedTblExpressionCompound),
     "subexpression", "subexpressions", "UnassignedSubexpressions"
 }
 
 pub type UnassignedTblSubexpressionInExpression<'a, C> =
-    ObjAtPath<'a, UnassignedTblExpression<C>, TblSubexpressionInExpressionPath>;
+    ObjAtPath<'a, UnassignedTblExpressionEnum<C>, TblSubexpressionInExpressionPath>;
 pub type OwnedUnassignedTblSubexpressionInExpression<C> =
-    OwnedObjAtPath<UnassignedTblExpression<C>, TblSubexpressionInExpressionPath>;
+    OwnedObjAtPath<UnassignedTblExpressionEnum<C>, TblSubexpressionInExpressionPath>;
 
 #[cfg(test)]
 mod tests {

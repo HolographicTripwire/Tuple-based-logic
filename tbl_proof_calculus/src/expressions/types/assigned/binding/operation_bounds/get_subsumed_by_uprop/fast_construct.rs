@@ -17,39 +17,34 @@ mod construction {
     use std::{collections::BTreeMap, rc::Rc};
 
     use crate::expressions::{
-        paths::TblSubexpressionInExpressionPath,
-        types::{
+        paths::TblSubexpressionInExpressionPath, types::{
             assigned::binding::{
                 bounds::{
                     TblExpressionBoundAtomExactValue, TblExpressionBoundCompoundExactLength,
                     TblExpressionBoundValueDuplicated,
                 },
                 operation_bounds::get_subsumed_by_uprop::fast_construct::TblFastConstructGetBoundsForPropsSubsumedByUprop,
-            },
-            unassigned::{
-                UnassignedTblExpression, at_path_enum::UnassignedTblExpressionAtPathEnum,
-                compound::UnassignedTblExpressionCompound,
-                subexpressions::iterators::depth_first::counterclockwise::CounterclockwiseDepthFirstLocatedUnassignedTblSubexpressionIterator,
-                variable::TblExpressionVariable,
+            }, unassigned::{
+                UnassignedTblExpression, compound::UnassignedTblExpressionCompound, subexpressions::iterators::depth_first::counterclockwise::CounterclockwiseDepthFirstLocatedUnassignedTblSubexpressionIterator, variable::TblExpressionVariable,
             },
         },
     };
 
-    impl<'a, C: UnassignedTblExpressionCompound> From<&'a UnassignedTblExpression<C>>
+    impl<'expr, Uexpr: UnassignedTblExpression> From<&'expr Uexpr>
         for TblFastConstructGetBoundsForPropsSubsumedByUprop
     {
-        fn from(expr: &'a UnassignedTblExpression<C>) -> Self {
+        fn from(expr: &'expr Uexpr) -> Self {
             let mut first_var_instances: BTreeMap<
                 TblExpressionVariable,
                 TblSubexpressionInExpressionPath,
             > = BTreeMap::new();
             let get_bounds =
-                CounterclockwiseDepthFirstLocatedUnassignedTblSubexpressionIterator::new(expr)
-                    .filter_map(|v| match v.into() {
-                        UnassignedTblExpressionAtPathEnum::Atom(atom) => {
+                CounterclockwiseDepthFirstLocatedUnassignedTblSubexpressionIterator::new(&expr.as_enum())
+                    .filter_map(|v| match v.obj.as_enum() {
+                        UnassignedTblExpressionCompound::Atom(atom) => {
                             Some(TblExpressionBoundAtomExactValue::new(atom.path, *atom.obj).into())
                         }
-                        UnassignedTblExpressionAtPathEnum::Variable(variable) => {
+                        UnassignedTblExpressionCompound::Variable(variable) => {
                             match first_var_instances.get(variable.obj) {
                                 Some(path) => Some(
                                     TblExpressionBoundValueDuplicated::new(
@@ -65,7 +60,7 @@ mod construction {
                                 }
                             }
                         }
-                        UnassignedTblExpressionAtPathEnum::Compound(compound) => Some(
+                        UnassignedTblExpressionCompound::Compound(compound) => Some(
                             TblExpressionBoundCompoundExactLength::new(
                                 compound.path,
                                 compound.obj.len(),
@@ -119,49 +114,42 @@ mod operational_retrieval {
     use crate::{
         expressions::{
             assignments::full::constructor_implementations::btree::BTreeTblExpressionAssignmentConstructor,
-            types::{
-                assigned::{
-                    TblExpression,
+            types::
+                assigned::
                     binding::{
                         bounds::TblExpressionInsertionBound,
                         operation_bounds::get_subsumed_by_uprop::fast_construct::TblFastConstructGetBoundsForPropsSubsumedByUprop,
                     },
-                    compound::TblExpressionCompound,
-                },
-                unassigned::{UnassignedTblExpression, compound::UnassignedTblExpressionCompound},
-            },
-        },
-        proof_calculus_derived::aliases::propositions::{
-            assignments::{TblPropositionalAssignment, TblPropositionalAssignmentConstructor},
-            types::unassigned::UnassignedTblProposition,
+        }, proof_calculus_derived::aliases::propositions::{
+            assignments::{TblPropositionalAssignment, TblPropositionalAssignmentConstructor}, types::{assigned::TblProposition, unassigned::UnassignedTblProposition},
         },
     };
 
     impl<
         'elem,
-        ElemCompound: 'elem + UnassignedTblExpressionCompound,
+        ElemUprop: 'elem + UnassignedTblProposition,
         B: GetBinder<TblExpressionInsertionBound>,
-    > GetBoundsForPropsSubsumedByUprop<'elem, UnassignedTblProposition<ElemCompound>, B>
+    > GetBoundsForPropsSubsumedByUprop<'elem, ElemUprop, B>
         for TblFastConstructGetBoundsForPropsSubsumedByUprop
     {
     }
     impl<
         'elem,
-        MapCompound: TblExpressionCompound,
-        ElemUcompound: 'elem + UnassignedTblExpressionCompound,
-        Assignment: TblPropositionalAssignment<ElemUcompound, MapCompound>,
+        MapProp: TblProposition,
+        ElemUprop: 'elem + UnassignedTblProposition,
+        Assignment: TblPropositionalAssignment<ElemUprop, MapProp>,
         B: GetBinder<TblExpressionInsertionBound>,
     >
         GetBoundsForConstructiblePropsSubsumedByUprop<
             'elem,
-            TblExpression<MapCompound>,
-            UnassignedTblExpression<ElemUcompound>,
+            MapProp,
+            ElemUprop,
             Assignment,
             B,
         > for TblFastConstructGetBoundsForPropsSubsumedByUprop
     where
         BTreeTblExpressionAssignmentConstructor:
-            TblPropositionalAssignmentConstructor<ElemUcompound, MapCompound, Assignment>,
+            TblPropositionalAssignmentConstructor<ElemUprop, MapProp, Assignment>,
     {
         type ElemToMapConstructor = Rc<BTreeTblExpressionAssignmentConstructor>;
         fn get_from_with_elem_to_map_constructors<'binder>(

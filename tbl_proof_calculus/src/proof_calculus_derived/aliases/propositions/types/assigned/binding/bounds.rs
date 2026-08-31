@@ -10,14 +10,11 @@ use proof_calculus::{
 };
 use trait_aliases::trait_aliases;
 
-use crate::{
-    expressions::types::
-        unassigned::compound::UnassignedTblExpressionCompound
-    ,
+use crate::
     proof_calculus_derived::aliases::propositions::types::{
         assigned::TblProposition, unassigned::UnassignedTblProposition,
-    },
-};
+    }
+;
 
 trait_aliases! {
     // GetPropsIdenticalToProp
@@ -31,20 +28,20 @@ trait_aliases! {
 
     // GetPropsSubsumedByUprop
     pub trait GetBoundsForTblPropsSubsumedByUprop<'a,
-        ElemUcompound:'a + UnassignedTblExpressionCompound,
+        ElemUprop:'a + UnassignedTblProposition,
         B:Binder
     > = GetBoundsForPropsSubsumedByUprop<'a,
-        UnassignedTblProposition<ElemUcompound>,
+        ElemUprop,
         B
     >;
     pub trait GetBoundsForConstructibleTblPropsSubsumedByUprop<'a,
         MapProp: 'a + TblProposition,
-        ElemUcompound: 'a + UnassignedTblExpressionCompound,
-        ElemToMapAssignment: PropositionalAssignment<UnassignedTblProposition<ElemUcompound>, MapProp>,
+        ElemUprop: 'a + UnassignedTblProposition,
+        ElemToMapAssignment: PropositionalAssignment<ElemUprop, MapProp>,
         B: Binder,
     > = GetBoundsForConstructiblePropsSubsumedByUprop<'a,
         MapProp,
-        UnassignedTblProposition<ElemUcompound>,
+        ElemUprop,
         ElemToMapAssignment,
         B,
     >;

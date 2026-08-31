@@ -27,9 +27,15 @@ pub type OwnedTblExpressionAtPath<Expr: TblExpression, Path> = OwnedObjAtPath<Ex
 // pub type ArcTblExpression = TblExpression<ArcTblExpressionCompound>;
 
 pub trait TblExpression: Clone + PartialEq + Eq {
-    fn is_atom(&self) -> bool;
-    fn is_compound(&self) -> bool;
-    fn len(&self) -> TblExpressionLength;
+    type EnumCompound: TblExpressionCompound;
+    fn as_enum(&self) -> Cow<TblExpressionEnum<Self::EnumCompound>>;
+    // If this expression is a Tuple, get its subexpressions. Otherwise throw an error
+    fn as_slice(&self) -> Result<&[<Self::EnumCompound as TblExpressionCompound>::InnerExpr], ()> {
+        match self.as_enum().as_ref() {
+            TblExpressionEnum::Atom(_) => Err(()),
+            TblExpressionEnum::Compound(proposition_exprs) => Ok(proposition_exprs.as_slice()),
+        }
+    }
     // /// If this expression is a Tuple, get its expressions. Otherwise throw an error
     // pub fn as_vec<'a>(&'a self) -> Result<&'a C,()> {
     //     match self {
@@ -37,17 +43,29 @@ pub trait TblExpression: Clone + PartialEq + Eq {
     //         TblExpression::Compound(proposition_exprs) => Ok(proposition_exprs),
     //     }
     // }
-
-    // If this expression is a Tuple, get its subexpressions. Otherwise throw an error
-    fn as_slice(&self) -> Result<&[<Self::EnumCompound as TblExpressionCompound>::InnerExpr], ()> {
-        match self {
-            TblExpression::Atom(_) => Err(()),
-            TblExpression::Compound(proposition_exprs) => Ok(proposition_exprs.as_slice()),
+    
+    fn is_atom(&self) -> bool {
+        if let TblExpressionEnum::Atom(_) = self.as_enum().as_ref() {
+            true
+        } else {
+            false
         }
     }
-
-    type EnumCompound: TblExpressionCompound;
-    fn as_enum(&self) -> Cow<TblExpressionEnum<Self::EnumCompound>>;
+    fn is_compound(&self) -> bool {
+        if let TblExpressionEnum::Compound(_) = self.as_enum().as_ref() {
+            true
+        } else {
+            false
+        }
+    }
+    fn len(&self) -> TblExpressionLength {
+        match self.as_enum().as_ref() {
+            TblExpressionEnum::Atom(_) => TblExpressionLength::Unitary,
+            TblExpressionEnum::Compound(expressions) => {
+                TblExpressionLength::Compound(expressions.len())
+            }
+        }
+    }
 }
 // Dyn-compatible tbl expression
 pub trait DynTblExpression {

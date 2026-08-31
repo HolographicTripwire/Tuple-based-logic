@@ -3,7 +3,7 @@ use crate::expressions::{
         TblSubexpressionInExpressionPath, immediate::ImmediateTblSubexpressionInExpressionPath,
     },
     types::unassigned::{
-        UnassignedTblExpression,
+        UnassignedTblExpressionEnum,
         compound::UnassignedTblExpressionCompound,
         subexpressions::{
             ParentOfUnassignedSubexpressions, immediate::ParentOfImmediateUnassignedSubexpressions,
@@ -14,19 +14,19 @@ use crate::expressions::{
 /// A compound unit in Tuple-Based Logic, which are used to build up [Propositions](Proposition)
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct UnassignedBoxCompoundTblExpression(
-    pub Box<[UnassignedTblExpression<UnassignedBoxCompoundTblExpression>]>,
+    pub Box<[UnassignedTblExpressionEnum<UnassignedBoxCompoundTblExpression>]>,
 );
 impl UnassignedTblExpressionCompound for UnassignedBoxCompoundTblExpression {
     fn len(&self) -> usize {
         self.0.len()
     }
-    fn as_slice(&self) -> &[UnassignedTblExpression<Self>] {
+    fn as_slice(&self) -> &[UnassignedTblExpressionEnum<Self>] {
         &self.0
     }
     fn replace(
         &self,
-        to_replace: &UnassignedTblExpression<Self>,
-        replace_with: &UnassignedTblExpression<Self>,
+        to_replace: &UnassignedTblExpressionEnum<Self>,
+        replace_with: &UnassignedTblExpressionEnum<Self>,
     ) -> Self {
         self.0
             .iter()
@@ -46,7 +46,7 @@ impl ParentOfImmediateUnassignedSubexpressions<UnassignedBoxCompoundTblExpressio
     fn get_immediate_subexpression(
         &self,
         path: &ImmediateTblSubexpressionInExpressionPath,
-    ) -> Result<&UnassignedTblExpression<UnassignedBoxCompoundTblExpression>, ()> {
+    ) -> Result<&UnassignedTblExpressionEnum<UnassignedBoxCompoundTblExpression>, ()> {
         self.0.get(path.0).ok_or(())
     }
 }
@@ -72,7 +72,7 @@ impl ParentOfUnassignedSubexpressions<UnassignedBoxCompoundTblExpression>
     fn get_subexpression(
         &self,
         path: &TblSubexpressionInExpressionPath,
-    ) -> Result<&UnassignedTblExpression<UnassignedBoxCompoundTblExpression>, ()> {
+    ) -> Result<&UnassignedTblExpressionEnum<UnassignedBoxCompoundTblExpression>, ()> {
         let v = path.0.get(0).ok_or(())?;
         let inner = self.get_immediate_subexpression(v)?;
         if 1 == path.0.len() {
@@ -94,7 +94,7 @@ mod from {
             compound::{TblExpressionCompound, r#box::BoxTblExpressionCompound},
         },
         unassigned::{
-            BoxUnassignedTblExpression, UnassignedTblExpression,
+            BoxUnassignedTblExpression, UnassignedTblExpressionEnum,
             compound::{
                 arc::UnassignedArcCompoundTblExpression, r#box::UnassignedBoxCompoundTblExpression,
                 rc::UnassignedRcCompoundTblExpression,
@@ -108,7 +108,7 @@ mod from {
             value
                 .as_slice()
                 .iter()
-                .map(|v| UnassignedTblExpression::from(v))
+                .map(|v| UnassignedTblExpressionEnum::from(v))
                 .collect()
         }
     }
@@ -122,35 +122,35 @@ mod from {
         }
     }
 
-    impl<const N: usize> From<[UnassignedTblExpression<Self>; N]>
+    impl<const N: usize> From<[UnassignedTblExpressionEnum<Self>; N]>
         for UnassignedBoxCompoundTblExpression
     {
-        fn from(exprs: [UnassignedTblExpression<Self>; N]) -> Self {
+        fn from(exprs: [UnassignedTblExpressionEnum<Self>; N]) -> Self {
             Self(Box::new(exprs))
         }
     }
-    impl From<Box<[UnassignedTblExpression<Self>]>> for UnassignedBoxCompoundTblExpression {
-        fn from(exprs: Box<[UnassignedTblExpression<Self>]>) -> Self {
+    impl From<Box<[UnassignedTblExpressionEnum<Self>]>> for UnassignedBoxCompoundTblExpression {
+        fn from(exprs: Box<[UnassignedTblExpressionEnum<Self>]>) -> Self {
             Self(exprs)
         }
     }
-    impl From<Rc<[UnassignedTblExpression<Self>]>> for UnassignedBoxCompoundTblExpression {
-        fn from(exprs: Rc<[UnassignedTblExpression<Self>]>) -> Self {
+    impl From<Rc<[UnassignedTblExpressionEnum<Self>]>> for UnassignedBoxCompoundTblExpression {
+        fn from(exprs: Rc<[UnassignedTblExpressionEnum<Self>]>) -> Self {
             Self(Box::from(exprs.into_iter().as_slice()))
         }
     }
-    impl From<Arc<[UnassignedTblExpression<Self>]>> for UnassignedBoxCompoundTblExpression {
-        fn from(exprs: Arc<[UnassignedTblExpression<Self>]>) -> Self {
+    impl From<Arc<[UnassignedTblExpressionEnum<Self>]>> for UnassignedBoxCompoundTblExpression {
+        fn from(exprs: Arc<[UnassignedTblExpressionEnum<Self>]>) -> Self {
             Self(Box::from(exprs.into_iter().as_slice()))
         }
     }
-    impl From<Vec<UnassignedTblExpression<Self>>> for UnassignedBoxCompoundTblExpression {
-        fn from(exprs: Vec<UnassignedTblExpression<Self>>) -> Self {
+    impl From<Vec<UnassignedTblExpressionEnum<Self>>> for UnassignedBoxCompoundTblExpression {
+        fn from(exprs: Vec<UnassignedTblExpressionEnum<Self>>) -> Self {
             Self(exprs.into())
         }
     }
-    impl FromIterator<UnassignedTblExpression<Self>> for UnassignedBoxCompoundTblExpression {
-        fn from_iter<T: IntoIterator<Item = UnassignedTblExpression<Self>>>(iter: T) -> Self {
+    impl FromIterator<UnassignedTblExpressionEnum<Self>> for UnassignedBoxCompoundTblExpression {
+        fn from_iter<T: IntoIterator<Item = UnassignedTblExpressionEnum<Self>>>(iter: T) -> Self {
             Self(iter.into_iter().collect())
         }
     }
@@ -161,12 +161,12 @@ mod from {
                 .0
                 .iter()
                 .map(|i| match i {
-                    UnassignedTblExpression::Atom(atomic) => UnassignedTblExpression::Atom(*atomic),
-                    UnassignedTblExpression::Variable(variable) => {
-                        UnassignedTblExpression::Variable(*variable)
+                    UnassignedTblExpressionEnum::Atom(atomic) => UnassignedTblExpressionEnum::Atom(*atomic),
+                    UnassignedTblExpressionEnum::Variable(variable) => {
+                        UnassignedTblExpressionEnum::Variable(*variable)
                     }
-                    UnassignedTblExpression::Compound(compound) => {
-                        UnassignedTblExpression::Compound(UnassignedBoxCompoundTblExpression::from(
+                    UnassignedTblExpressionEnum::Compound(compound) => {
+                        UnassignedTblExpressionEnum::Compound(UnassignedBoxCompoundTblExpression::from(
                             compound,
                         ))
                     }
@@ -180,12 +180,12 @@ mod from {
                 .0
                 .iter()
                 .map(|i| match i {
-                    UnassignedTblExpression::Atom(atomic) => UnassignedTblExpression::Atom(*atomic),
-                    UnassignedTblExpression::Variable(variable) => {
-                        UnassignedTblExpression::Variable(*variable)
+                    UnassignedTblExpressionEnum::Atom(atomic) => UnassignedTblExpressionEnum::Atom(*atomic),
+                    UnassignedTblExpressionEnum::Variable(variable) => {
+                        UnassignedTblExpressionEnum::Variable(*variable)
                     }
-                    UnassignedTblExpression::Compound(compound) => {
-                        UnassignedTblExpression::Compound(UnassignedBoxCompoundTblExpression::from(
+                    UnassignedTblExpressionEnum::Compound(compound) => {
+                        UnassignedTblExpressionEnum::Compound(UnassignedBoxCompoundTblExpression::from(
                             compound,
                         ))
                     }

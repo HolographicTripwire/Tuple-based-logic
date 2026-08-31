@@ -2,23 +2,20 @@ use std::collections::HashMap;
 
 use proof_calculus::propositions::assignments::PropositionalAssignment;
 
-use crate::expressions::{
+use crate::{expressions::{
     assignments::full::{
         errors::{assignment::TblAssignmentError, reverse_assignment::TblReverseAssignmentError},
         implementations::TblAssignmentHelper,
+    }, types::{
+        assigned::{TblExpression, compound::TblExpressionCompound}, unassigned::
+            variable::TblExpressionVariable
+        ,
     },
-    types::{
-        assigned::{TblExpression, compound::TblExpressionCompound},
-        unassigned::{
-            UnassignedTblExpression, compound::UnassignedTblExpressionCompound,
-            variable::TblExpressionVariable,
-        },
-    },
-};
+}, proof_calculus_derived::aliases::propositions::types::{assigned::TblProposition, unassigned::UnassignedTblProposition}};
 
 #[derive(Clone, PartialEq, Eq, Debug)]
-pub struct HashTblExpressionAssignment<C: TblExpressionCompound>(
-    pub HashMap<TblExpressionVariable, TblExpression<C>>,
+pub struct HashTblExpressionAssignment<Expr: TblExpression>(
+    pub HashMap<TblExpressionVariable, Expr>,
 );
 pub type HashTblPropositionAssignment<C: TblExpressionCompound> = HashTblExpressionAssignment<C>;
 mod construction {
@@ -34,28 +31,28 @@ mod construction {
     use crate::expressions::{
         assignments::full::implementations::hash::HashTblExpressionAssignment,
         types::{
-            assigned::{TblExpression, compound::TblExpressionCompound},
+            assigned::TblExpression,
             unassigned::variable::TblExpressionVariable,
         },
     };
 
-    impl<C: TblExpressionCompound> Default for HashTblExpressionAssignment<C> {
+    impl<Expr: TblExpression> Default for HashTblExpressionAssignment<Expr> {
         fn default() -> Self {
             Self(Default::default())
         }
     }
-    impl<C: TblExpressionCompound> TryFromIterator<(TblExpressionVariable, TblExpression<C>)>
-        for HashTblExpressionAssignment<C>
+    impl<Expr: TblExpression> TryFromIterator<(TblExpressionVariable, Expr)>
+        for HashTblExpressionAssignment<Expr>
     {
-        type Error = KeyConflictError<TblExpressionVariable, TblExpression<C>>;
-        fn try_from_iter<T: IntoIterator<Item = (TblExpressionVariable, TblExpression<C>)>>(
+        type Error = KeyConflictError<TblExpressionVariable, Expr>;
+        fn try_from_iter<T: IntoIterator<Item = (TblExpressionVariable, Expr)>>(
             iter: T,
         ) -> Result<Self, Self::Error> {
             Ok(Self(HashMap::try_from_iter_conflictless(iter.into_iter())?))
         }
     }
-    impl<C: TblExpressionCompound> TryCombine for HashTblExpressionAssignment<C> {
-        type CombinationError = KeyConflictError<TblExpressionVariable, TblExpression<C>>;
+    impl<Expr: TblExpression> TryCombine for HashTblExpressionAssignment<Expr> {
+        type CombinationError = KeyConflictError<TblExpressionVariable, Expr>;
         fn try_combine<I: IntoIterator<Item = Self>>(
             assignments: I,
         ) -> Result<Self, Self::CombinationError> {
@@ -64,10 +61,10 @@ mod construction {
             )?))
         }
     }
-    impl<C: TblExpressionCompound> From<HashMap<TblExpressionVariable, TblExpression<C>>>
-        for HashTblExpressionAssignment<C>
+    impl<Expr: TblExpression> From<HashMap<TblExpressionVariable, Expr>>
+        for HashTblExpressionAssignment<Expr>
     {
-        fn from(map: HashMap<TblExpressionVariable, TblExpression<C>>) -> Self {
+        fn from(map: HashMap<TblExpressionVariable, Expr>) -> Self {
             Self(HashMap::from(map))
         }
     }
@@ -78,15 +75,15 @@ mod deconstruction {
     use crate::expressions::{
         assignments::full::implementations::hash::HashTblExpressionAssignment,
         types::{
-            assigned::{TblExpression, compound::TblExpressionCompound},
+            assigned::TblExpression,
             unassigned::variable::TblExpressionVariable,
         },
     };
 
-    impl<C: TblExpressionCompound> Into<HashMap<TblExpressionVariable, TblExpression<C>>>
-        for HashTblExpressionAssignment<C>
+    impl<Expr: TblExpression> Into<HashMap<TblExpressionVariable, Expr>>
+        for HashTblExpressionAssignment<Expr>
     {
-        fn into(self) -> HashMap<TblExpressionVariable, TblExpression<C>> {
+        fn into(self) -> HashMap<TblExpressionVariable, Expr> {
             self.0.into()
         }
     }
@@ -100,32 +97,32 @@ mod map_implementation {
         assignments::full::implementations::hash::HashTblExpressionAssignment,
         paths::TblSubexpressionInExpressionPath,
         types::{
-            assigned::{TblExpression, compound::TblExpressionCompound},
+            assigned::TblExpression,
             unassigned::variable::TblExpressionVariable,
         },
     };
-    impl<C: TblExpressionCompound> Map<TblExpressionVariable, TblExpression<C>>
-        for HashTblExpressionAssignment<C>
+    impl<Expr: TblExpression> Map<TblExpressionVariable, Expr>
+        for HashTblExpressionAssignment<Expr>
     {
-        fn get(&self, key: &TblExpressionVariable) -> Option<&TblExpression<C>> {
+        fn get(&self, key: &TblExpressionVariable) -> Option<&Expr> {
             self.0.get(key)
         }
-        fn get_mut(&mut self, key: &TblExpressionVariable) -> Option<&mut TblExpression<C>> {
+        fn get_mut(&mut self, key: &TblExpressionVariable) -> Option<&mut Expr> {
             self.0.get_mut(key)
         }
         fn insert(
             &mut self,
             key: TblExpressionVariable,
-            value: TblExpression<C>,
-        ) -> Option<TblExpression<C>> {
+            value: Expr,
+        ) -> Option<Expr> {
             self.0.insert(key, value)
         }
-        fn remove(&mut self, key: &TblExpressionVariable) -> Option<TblExpression<C>> {
+        fn remove(&mut self, key: &TblExpressionVariable) -> Option<Expr> {
             self.0.remove(key)
         }
         fn iter<'a>(
             &'a self,
-        ) -> impl Iterator<Item = (&'a TblExpressionVariable, &'a TblExpression<C>)>
+        ) -> impl Iterator<Item = (&'a TblExpressionVariable, &'a Expr)>
         where
             TblExpressionVariable: 'a,
             TblSubexpressionInExpressionPath: 'a,
@@ -133,18 +130,18 @@ mod map_implementation {
             self.0.iter()
         }
     }
-    impl<C: TblExpressionCompound> MapWithoutConflicts<TblExpressionVariable, TblExpression<C>>
-        for HashTblExpressionAssignment<C>
+    impl<Expr: TblExpression> MapWithoutConflicts<TblExpressionVariable, Expr>
+        for HashTblExpressionAssignment<Expr>
     {
         fn insert_conflictless(
             &mut self,
             key: TblExpressionVariable,
-            value: TblExpression<C>,
+            value: Expr,
         ) -> Result<
             (),
             proof_calculus::utils::collections::maps::KeyConflictError<
                 TblExpressionVariable,
-                TblExpression<C>,
+                Expr,
             >,
         >
         where
@@ -158,7 +155,7 @@ mod map_implementation {
             Self,
             proof_calculus::utils::collections::maps::KeyConflictError<
                 TblExpressionVariable,
-                TblExpression<C>,
+                Expr,
             >,
         > {
             Ok(Self(HashMap::try_combine_conflictless(
@@ -166,14 +163,14 @@ mod map_implementation {
             )?))
         }
         fn try_from_iter_conflictless<
-            T: IntoIterator<Item = (TblExpressionVariable, TblExpression<C>)>,
+            T: IntoIterator<Item = (TblExpressionVariable, Expr)>,
         >(
             iter: T,
         ) -> Result<
             Self,
             proof_calculus::utils::collections::maps::KeyConflictError<
                 TblExpressionVariable,
-                TblExpression<C>,
+                Expr,
             >,
         > {
             Ok(Self(HashMap::try_from_iter_conflictless(iter)?))
@@ -181,31 +178,31 @@ mod map_implementation {
     }
 }
 impl<
-    C: TblExpressionCompound + for<'a> From<&'a PostAssignmentCompound>,
-    PreAssignmentUcompound: UnassignedTblExpressionCompound,
-    PostAssignmentCompound: TblExpressionCompound
-        + for<'a> From<&'a C>
-        + for<'a> From<&'a PreAssignmentUcompound>
-        + FromIterator<TblExpression<PostAssignmentCompound>>,
+    Expr: TblExpression + for<'a> From<&'a PostAssignmentProp>,
+    PreAssignmentUprop: UnassignedTblProposition,
+    PostAssignmentProp: TblProposition
+        + for<'a> From<&'a Expr>
+        + for<'a> From<&'a PreAssignmentUprop>
+        + FromIterator<PostAssignmentProp>,
 >
     PropositionalAssignment<
-        UnassignedTblExpression<PreAssignmentUcompound>,
-        TblExpression<PostAssignmentCompound>,
-    > for HashTblExpressionAssignment<C>
+        PreAssignmentUprop,
+        PostAssignmentProp,
+    > for HashTblExpressionAssignment<Expr>
 {
     type AssignmentError = TblAssignmentError;
-    type ReverseAssignmentError = TblReverseAssignmentError<C>;
+    type ReverseAssignmentError = TblReverseAssignmentError<Expr>;
     fn assign(
         &self,
-        pre_assignment_uprop: &UnassignedTblExpression<PreAssignmentUcompound>,
-    ) -> Result<TblExpression<PostAssignmentCompound>, Self::AssignmentError> {
-        self.assign_helper::<PreAssignmentUcompound, PostAssignmentCompound>(pre_assignment_uprop)
+        pre_assignment_uprop: &PreAssignmentUprop,
+    ) -> Result<PostAssignmentProp, Self::AssignmentError> {
+        self.assign_helper::<PreAssignmentUprop, PostAssignmentProp>(pre_assignment_uprop)
     }
     fn reverse_assign(
-        pre_assignment_uprop: &UnassignedTblExpression<PreAssignmentUcompound>,
-        post_assignment_prop: &TblExpression<PostAssignmentCompound>,
+        pre_assignment_uprop: &PreAssignmentUprop,
+        post_assignment_prop: &PostAssignmentProp,
     ) -> Result<Self, Self::ReverseAssignmentError> {
-        Self::reverse_assign_helper::<PreAssignmentUcompound, PostAssignmentCompound>(
+        Self::reverse_assign_helper::<PreAssignmentUprop, PostAssignmentProp>(
             pre_assignment_uprop,
             post_assignment_prop,
         )

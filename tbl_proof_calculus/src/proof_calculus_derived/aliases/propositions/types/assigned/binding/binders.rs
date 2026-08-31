@@ -3,14 +3,11 @@ use proof_calculus::propositions::types::assigned::binding::binders::{
 };
 use trait_aliases::trait_aliases;
 
-use crate::{
-    expressions::types::
-        unassigned::compound::UnassignedTblExpressionCompound
-    ,
+use crate::
     proof_calculus_derived::aliases::propositions::types::{
         assigned::TblProposition, unassigned::UnassignedTblProposition,
-    },
-};
+    }
+;
 
 trait_aliases! {
     // GetPropIdenticalToProp
@@ -22,9 +19,9 @@ trait_aliases! {
 
     // GetPropsSubsumedByUprop
     pub trait GetBinderForTblPropsSubsumedByUprop<
-        SubsumerElemUprop: UnassignedTblExpressionCompound
+        SubsumerElemUprop: UnassignedTblProposition
     > = GetBinderForPropsSubsumedByUprop<
-        UnassignedTblProposition<SubsumerElemUprop>
+        SubsumerElemUprop
     >;
 
     // InsertProp

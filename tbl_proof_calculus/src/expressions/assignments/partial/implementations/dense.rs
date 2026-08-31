@@ -1,19 +1,14 @@
 use proof_calculus::utils::collections::maps::dense_usize_map::DenseUsizeMap;
 
-use crate::expressions::types::{
-    assigned::compound::TblExpressionCompound,
-    unassigned::{
-        UnassignedTblExpression, compound::UnassignedTblExpressionCompound,
-        variable::TblExpressionVariable,
-    },
-};
+use crate::expressions::types::unassigned::{UnassignedTblExpression, variable::TblExpressionVariable};
+
 
 #[derive(Clone, PartialEq, Eq, Debug)]
-pub struct DenseTblPartialExpressionAssignment<UC: UnassignedTblExpressionCompound>(
-    pub DenseUsizeMap<TblExpressionVariable, UnassignedTblExpression<UC>>,
+pub struct DenseTblPartialExpressionAssignment<Uexpr: UnassignedTblExpression>(
+    pub DenseUsizeMap<TblExpressionVariable, Uexpr>,
 );
-pub type DenseTblPartialPropositionAssignment<UC: TblExpressionCompound> =
-    DenseTblPartialExpressionAssignment<UC>;
+pub type DenseTblPartialPropositionAssignment<Uexpr: UnassignedTblExpression> =
+    DenseTblPartialExpressionAssignment<Uexpr>;
 
 mod construction {
     use proof_calculus::utils::{
@@ -24,34 +19,32 @@ mod construction {
     };
 
     use crate::expressions::{
-        assignments::partial::implementations::dense::DenseTblPartialExpressionAssignment,
-        types::unassigned::{
-            UnassignedTblExpression, compound::UnassignedTblExpressionCompound,
-            variable::TblExpressionVariable,
+        assignments::partial::implementations::dense::DenseTblPartialExpressionAssignment, types::unassigned::{
+            UnassignedTblExpression, variable::TblExpressionVariable,
         },
     };
 
-    impl<UC: UnassignedTblExpressionCompound> DenseTblPartialExpressionAssignment<UC> {
+    impl<Uexpr: UnassignedTblExpression> DenseTblPartialExpressionAssignment<Uexpr> {
         pub fn from_iter_unchecked<
-            T: IntoIterator<Item = (TblExpressionVariable, UnassignedTblExpression<UC>)>,
+            T: IntoIterator<Item = (TblExpressionVariable, Uexpr)>,
         >(
             iter: T,
         ) -> Self {
             Self(DenseUsizeMap::from_iter(iter))
         }
     }
-    impl<UC: UnassignedTblExpressionCompound> Default for DenseTblPartialExpressionAssignment<UC> {
+    impl<Uexpr: UnassignedTblExpression> Default for DenseTblPartialExpressionAssignment<Uexpr> {
         fn default() -> Self {
             Self(Default::default())
         }
     }
-    impl<UC: UnassignedTblExpressionCompound>
-        TryFromIterator<(TblExpressionVariable, UnassignedTblExpression<UC>)>
-        for DenseTblPartialExpressionAssignment<UC>
+    impl<Uexpr: UnassignedTblExpression>
+        TryFromIterator<(TblExpressionVariable, Uexpr)>
+        for DenseTblPartialExpressionAssignment<Uexpr>
     {
-        type Error = KeyConflictError<TblExpressionVariable, UnassignedTblExpression<UC>>;
+        type Error = KeyConflictError<TblExpressionVariable, Uexpr>;
         fn try_from_iter<
-            T: IntoIterator<Item = (TblExpressionVariable, UnassignedTblExpression<UC>)>,
+            T: IntoIterator<Item = (TblExpressionVariable, Uexpr)>,
         >(
             iter: T,
         ) -> Result<Self, Self::Error> {
@@ -60,9 +53,9 @@ mod construction {
             )?))
         }
     }
-    impl<UC: UnassignedTblExpressionCompound> TryCombine for DenseTblPartialExpressionAssignment<UC> {
+    impl<Uexpr: UnassignedTblExpression> TryCombine for DenseTblPartialExpressionAssignment<Uexpr> {
         type CombinationError =
-            KeyConflictError<TblExpressionVariable, UnassignedTblExpression<UC>>;
+            KeyConflictError<TblExpressionVariable, Uexpr>;
         fn try_combine<I: IntoIterator<Item = Self>>(
             assignments: I,
         ) -> Result<Self, Self::CombinationError> {
@@ -79,39 +72,36 @@ mod map_implementation {
     };
 
     use crate::expressions::{
-        assignments::partial::implementations::dense::DenseTblPartialExpressionAssignment,
-        paths::TblSubexpressionInExpressionPath,
-        types::unassigned::{
-            UnassignedTblExpression, compound::UnassignedTblExpressionCompound,
-            variable::TblExpressionVariable,
+        assignments::partial::implementations::dense::DenseTblPartialExpressionAssignment, paths::TblSubexpressionInExpressionPath, types::unassigned::{
+            UnassignedTblExpression, variable::TblExpressionVariable,
         },
     };
-    impl<Uc: UnassignedTblExpressionCompound>
-        Map<TblExpressionVariable, UnassignedTblExpression<Uc>>
-        for DenseTblPartialExpressionAssignment<Uc>
+    impl<Uexpr: UnassignedTblExpression>
+        Map<TblExpressionVariable, Uexpr>
+        for DenseTblPartialExpressionAssignment<Uexpr>
     {
-        fn get(&self, key: &TblExpressionVariable) -> Option<&UnassignedTblExpression<Uc>> {
+        fn get(&self, key: &TblExpressionVariable) -> Option<&Uexpr> {
             self.0.get(key)
         }
         fn get_mut(
             &mut self,
             key: &TblExpressionVariable,
-        ) -> Option<&mut UnassignedTblExpression<Uc>> {
+        ) -> Option<&mut Uexpr> {
             self.0.get_mut(key)
         }
         fn insert(
             &mut self,
             key: TblExpressionVariable,
-            value: UnassignedTblExpression<Uc>,
-        ) -> Option<UnassignedTblExpression<Uc>> {
+            value: Uexpr,
+        ) -> Option<Uexpr> {
             self.0.insert(key, value)
         }
-        fn remove(&mut self, key: &TblExpressionVariable) -> Option<UnassignedTblExpression<Uc>> {
+        fn remove(&mut self, key: &TblExpressionVariable) -> Option<Uexpr> {
             self.0.remove(key)
         }
         fn iter<'a>(
             &'a self,
-        ) -> impl Iterator<Item = (&'a TblExpressionVariable, &'a UnassignedTblExpression<Uc>)>
+        ) -> impl Iterator<Item = (&'a TblExpressionVariable, &'a Uexpr)>
         where
             TblExpressionVariable: 'a,
             TblSubexpressionInExpressionPath: 'a,
@@ -119,35 +109,35 @@ mod map_implementation {
             self.0.iter()
         }
     }
-    impl<Uc: UnassignedTblExpressionCompound>
-        MapWithoutConflicts<TblExpressionVariable, UnassignedTblExpression<Uc>>
-        for DenseTblPartialExpressionAssignment<Uc>
+    impl<Uexpr: UnassignedTblExpression>
+        MapWithoutConflicts<TblExpressionVariable, Uexpr>
+        for DenseTblPartialExpressionAssignment<Uexpr>
     {
         fn insert_conflictless(
             &mut self,
             key: TblExpressionVariable,
-            value: UnassignedTblExpression<Uc>,
-        ) -> Result<(), KeyConflictError<TblExpressionVariable, UnassignedTblExpression<Uc>>>
+            value: Uexpr,
+        ) -> Result<(), KeyConflictError<TblExpressionVariable, Uexpr>>
         {
             self.0.insert_conflictless(key, value)
         }
         fn try_combine_conflictless<I: IntoIterator<Item = Self>>(
             maps: I,
-        ) -> Result<Self, KeyConflictError<TblExpressionVariable, UnassignedTblExpression<Uc>>>
+        ) -> Result<Self, KeyConflictError<TblExpressionVariable, Uexpr>>
         {
             Ok(Self(DenseUsizeMap::try_combine_conflictless(
                 maps.into_iter().map(|v| v.0),
             )?))
         }
         fn try_from_iter_conflictless<
-            T: IntoIterator<Item = (TblExpressionVariable, UnassignedTblExpression<Uc>)>,
+            T: IntoIterator<Item = (TblExpressionVariable, Uexpr)>,
         >(
             iter: T,
         ) -> Result<
             Self,
             proof_calculus::utils::collections::maps::KeyConflictError<
                 TblExpressionVariable,
-                UnassignedTblExpression<Uc>,
+                Uexpr,
             >,
         > {
             Ok(Self(DenseUsizeMap::try_from_iter_conflictless(iter)?))
@@ -157,44 +147,42 @@ mod map_implementation {
 mod usage {
     use proof_calculus::propositions::assignments::PartialPropositionalAssignment;
 
-    use crate::expressions::{
+    use crate::{expressions::{
         assignments::partial::{
             errors::{
                 assignment::TblPartialAssignmentError,
                 reverse_assignment::TblPartialReverseAssignmentError,
             },
-            implementations::{
-                TblPartialAssignmentHelper, dense::DenseTblPartialExpressionAssignment,
-            },
-        },
-        types::unassigned::{UnassignedTblExpression, compound::UnassignedTblExpressionCompound},
-    };
+            implementations::
+                dense::DenseTblPartialExpressionAssignment
+            ,
+        }, types::unassigned::UnassignedTblExpression,
+    }, proof_calculus_derived::aliases::propositions::types::unassigned::UnassignedTblProposition};
 
     impl<
-        Uc: UnassignedTblExpressionCompound + for<'a> From<&'a PostAssignmentUcompound>,
-        PreAssignmentUcompound: UnassignedTblExpressionCompound,
-        PostAssignmentUcompound: UnassignedTblExpressionCompound
-            + for<'a> From<&'a Uc>
-            + for<'a> From<&'a PreAssignmentUcompound>
-            + FromIterator<UnassignedTblExpression<PostAssignmentUcompound>>,
+        Uexpr: UnassignedTblExpression + for<'a> From<&'a PostAssignmentUprop>,
+        PreAssignmentUprop: UnassignedTblProposition,
+        PostAssignmentUprop: UnassignedTblProposition
+            + for<'a> From<&'a Uexpr>
+            + for<'a> From<&'a PreAssignmentUprop>
     >
         PartialPropositionalAssignment<
-            UnassignedTblExpression<PreAssignmentUcompound>,
-            UnassignedTblExpression<PostAssignmentUcompound>,
-        > for DenseTblPartialExpressionAssignment<Uc>
+            PreAssignmentUprop,
+            PostAssignmentUprop,
+        > for DenseTblPartialExpressionAssignment<Uexpr>
     {
         type AssignmentError = TblPartialAssignmentError;
-        type ReverseAssignmentError = TblPartialReverseAssignmentError<Uc>;
+        type ReverseAssignmentError = TblPartialReverseAssignmentError<Uexpr>;
         fn assign(
             &self,
-            unassigned: &UnassignedTblExpression<PreAssignmentUcompound>,
-        ) -> Result<UnassignedTblExpression<PostAssignmentUcompound>, Self::AssignmentError>
+            unassigned: &PreAssignmentUprop,
+        ) -> Result<PostAssignmentUprop, Self::AssignmentError>
         {
             self.partial_assign_helper(unassigned)
         }
         fn reverse_assign(
-            unassigned: &UnassignedTblExpression<PreAssignmentUcompound>,
-            assigned: &UnassignedTblExpression<PostAssignmentUcompound>,
+            unassigned: &PreAssignmentUprop,
+            assigned: &PostAssignmentUprop,
         ) -> Result<Self, Self::ReverseAssignmentError> {
             Self::partial_reverse_assign_helper(unassigned, assigned)
         }

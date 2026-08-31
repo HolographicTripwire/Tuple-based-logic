@@ -4,59 +4,58 @@ use proof_calculus::utils::{
     traits::map::{Map, MapWithoutConflicts},
 };
 
-use crate::{
-    expressions::{
+use crate::expressions::{
         assignments::full::errors::{
             assignment::TblAssignmentError,
             reverse_assignment::{
                 TblReverseAssignmentError, TblReverseAssignmentVariableConflictError,
             },
-        },
-        paths::{
+        }, paths::{
             TblSubexpressionInExpressionPath, immediate::ImmediateTblSubexpressionInExpressionPath,
-        },
-        types::{
-            assigned::{TblExpression, compound::TblExpressionCompound},
-            unassigned::{
-                UnassignedTblExpression, compound::UnassignedTblExpressionCompound,
-                variable::TblExpressionVariable,
+        }, types::{
+            assigned::{TblExpression, compound::TblExpressionCompound, r#enum::TblExpressionEnum}, unassigned::{
+                UnassignedTblExpression, compound::UnassignedTblExpressionCompound, r#enum::UnassignedTblExpressionEnum, variable::TblExpressionVariable,
             },
         },
-    },
-    proof_calculus_derived::aliases::propositions::types::assigned::TblProposition,
-};
+    };
 
 pub mod btree;
 pub mod dense;
 pub mod hash;
 
-trait TblAssignmentHelper<C: TblExpressionCompound>: Default {
-    fn get(&self, var: &TblExpressionVariable) -> Option<&TblExpression<C>>;
+trait TblAssignmentHelper<Expr: TblExpression>: Default {
+    fn get(&self, var: &TblExpressionVariable) -> Option<&Expr>;
     fn insert(
         &mut self,
         var: TblExpressionVariable,
-        expr: TblExpression<C>,
-    ) -> Result<(), KeyConflictError<TblExpressionVariable, TblExpression<C>>>;
+        expr: Expr,
+    ) -> Result<(), KeyConflictError<TblExpressionVariable, Expr>>;
 
-    fn assign_helper<PreUc: UnassignedTblExpressionCompound, PostC: TblExpressionCompound>(
+    fn assign_helper<PreUexpr: UnassignedTblExpression, PostC: TblExpressionCompound>(
         &self,
-        unassigned: &UnassignedTblExpression<PreUc>,
-    ) -> Result<TblExpression<PostC>, TblAssignmentError>
+        unassigned: &PreUexpr
+    ) -> Result<TblExpressionEnum<PostC>, TblAssignmentError> {
+        self.assign_helper_inner(&unassigned.as_enum())
+    }
+    fn assign_helper_inner<PreUc: UnassignedTblExpressionCompound, PostC: TblExpressionCompound>(
+        &self,
+        unassigned: &UnassignedTblExpressionEnum<PreUc>,
+    ) -> Result<TblExpressionEnum<PostC>, TblAssignmentError>
     where
-        PostC: for<'a> From<&'a C> + for<'a> From<&'a PreUc> + FromIterator<TblExpression<PostC>>,
+        PostC: for<'a> From<&'a Expr> + for<'a> From<&'a PreUc>
     {
         match unassigned {
-            UnassignedTblExpression::Atom(atom) => Ok(TblExpression::Atom(*atom)),
-            UnassignedTblExpression::Variable(variable) => match self.get(variable) {
+            UnassignedTblExpressionEnum::Atom(atom) => Ok(TblExpressionEnum::Atom(*atom)),
+            UnassignedTblExpressionEnum::Variable(variable) => match self.get(variable) {
                 Some(expr) => Ok(expr.into()),
                 None => Err(TblAssignmentError(*variable)),
             },
-            UnassignedTblExpression::Compound(compound) => Ok(TblExpression::Compound(
+            UnassignedTblExpressionEnum::Compound(compound) => Ok(TblExpressionEnum::Compound(
                 compound
                     .get_immediate_subexpressions()
                     .into_iter()
                     .map(|uexpr| {
-                        self.assign_helper(uexpr)
+                        self.assign_helper_inner(uexpr)
                             .map(|v| TblExpression::<PostC>::from(v))
                     })
                     .try_collect()?,
@@ -65,37 +64,36 @@ trait TblAssignmentHelper<C: TblExpressionCompound>: Default {
     }
 
     fn reverse_assign_helper<
-        PreUc: UnassignedTblExpressionCompound,
-        PostC: TblExpressionCompound + for<'a> From<&'a C> + FromIterator<TblExpression<PostC>>,
+        PreUexpr: UnassignedTblExpression,
+        PostExpr: TblExpressionCompound + for<'a> From<&'a Expr> + FromIterator<PostExpr>,
     >(
-        unassigned: &UnassignedTblExpression<PreUc>,
-        assigned: &TblExpression<PostC>,
-    ) -> Result<Self, TblReverseAssignmentError<C>>
+        unassigned: &PreUexpr,
+        assigned: &PostExpr,
+    ) -> Result<Self, TblReverseAssignmentError<Expr>>
     where
-        C: for<'a> From<&'a PostC>,
+        Expr: for<'a> From<&'a PostExpr>,
     {
         let mut assignments = Self::default();
         let mut path = TblSubexpressionInExpressionPath::default();
-        Self::reverse_assignment_helper_inner(unassigned, assigned, &mut assignments, &mut path)
+        Self::reverse_assignment_helper_inner(&unassigned.as_enum(), assigned, &mut assignments, &mut path)
             .map(|_| assignments)
     }
     fn reverse_assignment_helper_inner<
         PreUc: UnassignedTblExpressionCompound,
-        PostC: TblExpressionCompound,
+        PostExpr: TblExpression,
     >(
-        unassigned: &UnassignedTblExpression<PreUc>,
-        assigned: &TblExpression<PostC>,
+        unassigned: &UnassignedTblExpressionEnum<PreUc>,
+        assigned: &PostExpr,
         assignments: &mut Self,
         current_path: &mut TblSubexpressionInExpressionPath,
-    ) -> Result<(), TblReverseAssignmentError<C>>
+    ) -> Result<(), TblReverseAssignmentError<Expr>>
     where
-        C: for<'a> From<&'a PostC>,
-        PostC: for<'a> From<&'a C> + FromIterator<TblExpression<PostC>>,
+        PostExpr: for<'a> From<&'a Expr>,
     {
         match (unassigned, assigned) {
             // If both are atoms, assert that the values of the atoms are equal
-            (UnassignedTblExpression::Atom(unassigned_atom), assigned_expression) => {
-                if &TblExpression::<PostC>::Atom(*unassigned_atom) != assigned_expression {
+            (UnassignedTblExpressionEnum::Atom(unassigned_atom), assigned_expression) => {
+                if &PostExpr::Atom(*unassigned_atom) != assigned_expression {
                     Err(TblReverseAssignmentError::atom_value_conflict(
                         *unassigned_atom,
                         assigned_expression.into(),
@@ -106,7 +104,7 @@ trait TblAssignmentHelper<C: TblExpressionCompound>: Default {
                 }
             } // If both are compounds, recurse
             (
-                UnassignedTblExpression::Compound(unassigned_compound),
+                UnassignedTblExpressionEnum::Compound(unassigned_compound),
                 TblExpression::Compound(assigned_compound),
             ) => {
                 // Assert that the lengths of the two compounds are equal
@@ -131,7 +129,7 @@ trait TblAssignmentHelper<C: TblExpressionCompound>: Default {
                 {
                     current_path.0.push(immediate_subpath);
                     Self::reverse_assignment_helper_inner(
-                        unassigned_subexpression,
+                        &unassigned_subexpression.as_enum(),
                         assigned_expression,
                         assignments,
                         current_path,
@@ -141,14 +139,14 @@ trait TblAssignmentHelper<C: TblExpressionCompound>: Default {
                 // If successful, return Ok
                 Ok(())
             } // If the unassigned value is a variable, insert into the assignments being constructed
-            (UnassignedTblExpression::Variable(variable), expr) => assignments
+            (UnassignedTblExpressionEnum::Variable(variable), expr) => assignments
                 .insert(*variable, expr.into())
                 .map_err(|conflict| {
                     TblReverseAssignmentError::VariableConflict(
                         TblReverseAssignmentVariableConflictError(conflict),
                     )
                 }),
-            (UnassignedTblExpression::Compound(_), TblExpression::Atom(assigned_atom)) => {
+            (UnassignedTblExpressionEnum::Compound(_), TblExpression::Atom(assigned_atom)) => {
                 Err(TblReverseAssignmentError::compound_matched_with_atom(
                     *assigned_atom,
                     current_path.clone(),
@@ -158,19 +156,19 @@ trait TblAssignmentHelper<C: TblExpressionCompound>: Default {
     }
 }
 impl<
-    C: TblExpressionCompound,
-    M: Default + MapWithoutConflicts<TblExpressionVariable, TblExpressionCompound<C>>,
-> TblAssignmentHelper<C> for M
+    Expr: TblExpression,
+    M: Default + MapWithoutConflicts<TblExpressionVariable, Expr>,
+> TblAssignmentHelper<Expr> for M
 {
-    fn get(&self, var: &TblExpressionVariable) -> Option<&TblExpression<C>> {
+    fn get(&self, var: &TblExpressionVariable) -> Option<&Expr> {
         Map::get(self, var)
     }
 
     fn insert(
         &mut self,
         var: TblExpressionVariable,
-        expr: TblExpression<C>,
-    ) -> Result<(), KeyConflictError<TblExpressionVariable, TblExpression<C>>> {
+        expr: Expr,
+    ) -> Result<(), KeyConflictError<TblExpressionVariable, Expr>> {
         Self::insert_conflictless(self, var, expr)
     }
 }

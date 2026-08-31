@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
 use crate::expressions::types::assigned::{
-    ArcTblExpression, binding::binders::TblExpressionBinder,
+    binding::binders::TblExpressionBinder, r#enum::ArcTblExpression,
 };
 
 pub struct AtomicTblExpressionMap<T> {

@@ -4,16 +4,15 @@ use proof_calculus::{
 };
 
 use crate::{
-    expressions::types::{
+    expressions::types::
         assigned::binding::{
             bounds::TblExpressionInsertionBound,
             operation_bounds::get_subsumed_by_uprop::fast_construct::{
                 TblFastConstructGetBoundsForExprsSubsumedByUexpr,
                 TblFastConstructGetBoundsForPropsSubsumedByUprop,
             },
-        },
-        unassigned::compound::UnassignedTblExpressionCompound,
-    },
+        }
+    ,
     proof_calculus_derived::aliases::propositions::types::unassigned::UnassignedTblProposition,
 };
 
@@ -24,9 +23,9 @@ pub type TblFastConstructGetBoundsForUpropsSubsumedByUprop =
 
 impl<
     'elem,
-    ElemUcompound: 'elem + UnassignedTblExpressionCompound,
+    ElemUprop: 'elem + UnassignedTblProposition,
     B: GetBinder<TblExpressionInsertionBound>,
-> GetBoundsForUpropsSubsumedByUprop<'elem, UnassignedTblProposition<ElemUcompound>, B>
+> GetBoundsForUpropsSubsumedByUprop<'elem, ElemUprop, B>
     for TblFastConstructGetBoundsForUexprsSubsumedByUexpr
 {
 }

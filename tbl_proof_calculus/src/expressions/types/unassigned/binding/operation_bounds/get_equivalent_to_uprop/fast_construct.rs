@@ -29,8 +29,7 @@ mod construction {
                 TblExpressionBoundValueDuplicated,
             },
             unassigned::{
-                UnassignedTblExpression,
-                at_path_enum::UnassignedTblExpressionAtPathEnum,
+                UnassignedTblExpressionEnum,
                 binding::{
                     bounds::UnassignedTblExpressionBoundVariableExistsAtLocation,
                     operation_bounds::get_equivalent_to_uprop::fast_construct::TblFastConstructGetBoundsForUpropsEquivalentToUprop,
@@ -42,10 +41,10 @@ mod construction {
         },
     };
 
-    impl<'a, C: UnassignedTblExpressionCompound> From<&'a UnassignedTblExpression<C>>
+    impl<'a, C: UnassignedTblExpressionCompound> From<&'a UnassignedTblExpressionEnum<C>>
         for TblFastConstructGetBoundsForUpropsEquivalentToUprop
     {
-        fn from(expr: &'a UnassignedTblExpression<C>) -> Self {
+        fn from(expr: &'a UnassignedTblExpressionEnum<C>) -> Self {
             // Construct a mapping from variables, to the first [TblSubexpressionInExpressionPath] that they exist at
             let mut first_var_instances: BTreeMap<
                 TblExpressionVariable,
@@ -57,9 +56,9 @@ mod construction {
                 CounterclockwiseDepthFirstLocatedUnassignedTblSubexpressionIterator::new(expr)
             {
                 match expr.into() {
-                    UnassignedTblExpressionAtPathEnum::Atom(atom) => bounds
+                    UnassignedTblExpressionEnum::Atom(atom) => bounds
                         .push(TblExpressionBoundAtomExactValue::new(atom.path, *atom.obj).into()),
-                    UnassignedTblExpressionAtPathEnum::Variable(variable) => {
+                    UnassignedTblExpressionEnum::Variable(variable) => {
                         match first_var_instances.get(variable.obj) {
                             Some(path) => bounds.push(
                                 TblExpressionBoundValueDuplicated::new(
@@ -80,7 +79,7 @@ mod construction {
                             .into(),
                         );
                     }
-                    UnassignedTblExpressionAtPathEnum::Compound(compound) => bounds.push(
+                    UnassignedTblExpressionEnum::Compound(compound) => bounds.push(
                         TblExpressionBoundCompoundExactLength::new(
                             compound.path,
                             compound.obj.len(),
@@ -125,35 +124,31 @@ mod retrieval {
 }
 mod operational_retrieval {
     use proof_calculus::{
-        propositions::{
-            assignments::PropositionalAssignmentConstructor,
+        propositions::
             types::unassigned::binding::bounds::{
                 GetBoundsForConstructibleUpropsEquivalentToUprop,
                 GetBoundsForUpropsEquivalentToUprop,
-            },
-        },
+            }
+        ,
         utils::collections::binding::binders::GetBinder,
     };
     use std::collections::HashSet;
 
     use crate::{
         expressions::{
-            assignments::{
-                self,
-                full::constructor_implementations::btree::BTreeTblPropositionAssignmentConstructor,
-            },
-            types::unassigned::{
+            assignments::
+                full::constructor_implementations::btree::BTreeTblPropositionAssignmentConstructor
+            ,
+            types::unassigned::
                 binding::{
                     bounds::UnassignedTblExpressionEquivalenceBound,
                     operation_bounds::get_equivalent_to_uprop::fast_construct::TblFastConstructGetBoundsForUexprsEquivalentToUexpr,
-                },
-                compound::UnassignedTblExpressionCompound,
-            },
+                }
+            ,
         },
         proof_calculus_derived::aliases::propositions::{
             assignments::{
                 TblPartialPropositionalAssignment, TblPartialPropositionalAssignmentConstructor,
-                TblPropositionalAssignmentConstructor,
             },
             types::unassigned::UnassignedTblProposition,
         },
@@ -161,36 +156,36 @@ mod operational_retrieval {
 
     impl<
         'prop,
-        C: 'prop + UnassignedTblExpressionCompound,
+        Prop: 'prop + UnassignedTblProposition,
         B: GetBinder<UnassignedTblExpressionEquivalenceBound>,
-    > GetBoundsForUpropsEquivalentToUprop<'prop, UnassignedTblProposition<C>, B>
+    > GetBoundsForUpropsEquivalentToUprop<'prop, Prop, B>
         for TblFastConstructGetBoundsForUexprsEquivalentToUexpr
     {
     }
     impl<
         'elem,
-        MapUcompound: UnassignedTblExpressionCompound,
-        ElemUcompound: 'elem + UnassignedTblExpressionCompound,
-        ElemToMapAssignment: TblPartialPropositionalAssignment<ElemUcompound, MapUcompound>,
-        MapToElemAssignment: TblPartialPropositionalAssignment<MapUcompound, ElemUcompound>,
+        MapUprop: UnassignedTblProposition,
+        ElemUprop: 'elem + UnassignedTblProposition,
+        ElemToMapAssignment: TblPartialPropositionalAssignment<ElemUprop, MapUprop>,
+        MapToElemAssignment: TblPartialPropositionalAssignment<MapUprop, ElemUprop>,
         B: GetBinder<UnassignedTblExpressionEquivalenceBound>,
     >
         GetBoundsForConstructibleUpropsEquivalentToUprop<
             'elem,
-            UnassignedTblProposition<MapUcompound>,
-            UnassignedTblProposition<ElemUcompound>,
+            MapUprop,
+            ElemUprop,
             ElemToMapAssignment,
             MapToElemAssignment,
             B,
         > for TblFastConstructGetBoundsForUexprsEquivalentToUexpr
     where
         BTreeTblPropositionAssignmentConstructor: TblPartialPropositionalAssignmentConstructor<
-                ElemUcompound,
-                MapUcompound,
+                ElemUprop,
+                MapUprop,
                 ElemToMapAssignment,
             > + TblPartialPropositionalAssignmentConstructor<
-                MapUcompound,
-                ElemUcompound,
+                MapUprop,
+                ElemUprop,
                 MapToElemAssignment,
             >,
     {

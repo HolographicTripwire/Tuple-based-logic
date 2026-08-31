@@ -1,10 +1,6 @@
 use crate::expressions::{
-    paths::TblSubexpressionInExpressionPath,
-    types::{
-        assigned::compound::TblExpressionCompound,
-        unassigned::at_path_enum::{
-            OwnedUnassignedTblExpressionAtPathEnum, UnassignedTblExpressionAtPathEnum,
-        },
+    paths::TblSubexpressionInExpressionPath, types::{
+        assigned::compound::TblExpressionCompound, unassigned::r#enum::at_path::{OwnedUnassignedTblExpressionAtPathEnum, UnassignedTblExpressionAtPathEnum},
     },
 };
 

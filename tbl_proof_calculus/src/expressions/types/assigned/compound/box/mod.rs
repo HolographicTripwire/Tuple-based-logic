@@ -78,9 +78,8 @@ mod from {
 
     use crate::expressions::types::assigned::{
         TblExpression, compound::{
-            arc::ArcTblExpressionCompound, r#box::BoxTblExpressionCompound,
-            rc::RcTblExpressionCompound,
-        }, r#enum::BoxTblExpression,
+            TblExpressionCompound, arc::ArcTblExpressionCompound, r#box::BoxTblExpressionCompound, rc::RcTblExpressionCompound,
+        }, r#enum::{BoxTblExpression, TblExpressionEnum},
     };
 
     impl<const N: usize> From<[BoxTblExpression; N]> for BoxTblExpressionCompound {
@@ -99,7 +98,7 @@ mod from {
         }
     }
     impl From<Arc<[BoxTblExpression]>> for BoxTblExpressionCompound {
-        fn from(exprs: Arc<[TblExpression<Self>]>) -> Self {
+        fn from(exprs: Arc<[TblExpressionEnum<Self>]>) -> Self {
             Self(Box::from(exprs.into_iter().as_slice()))
         }
     }
@@ -126,7 +125,7 @@ mod from {
     }
     impl From<&ArcTblExpressionCompound> for BoxTblExpressionCompound {
         fn from(value: &ArcTblExpressionCompound) -> Self {
-            value.0.iter().map(|i| i.into()).collect()
+            value.iter().map(|i| i.into()).collect()
         }
     }
 }

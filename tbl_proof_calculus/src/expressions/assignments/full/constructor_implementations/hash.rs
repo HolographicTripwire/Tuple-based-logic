@@ -189,13 +189,10 @@ mod usage {
                     HashTblExpressionAssignment, HashTblPropositionAssignment,
                 },
             },
-            types::{
-                assigned::{
-                    TblExpression, compound::TblExpressionCompound,
-                    subexpressions::ParentOfSubexpressions,
-                },
-                unassigned::compound::UnassignedTblExpressionCompound,
-            },
+            types::
+                assigned::
+                    TblExpression 
+            ,
         },
         proof_calculus_derived::aliases::propositions::types::{
             assigned::TblProposition, unassigned::UnassignedTblProposition,
@@ -203,24 +200,24 @@ mod usage {
     };
 
     impl<
-        C: TblExpressionCompound + for<'a> From<&'a PostAssignmentCompound>,
-        PreAssignmentUcompound: UnassignedTblExpressionCompound,
-        PostAssignmentCompound: TblExpressionCompound
-            + for<'a> From<&'a C>
-            + for<'a> From<&'a PreAssignmentUcompound>
-            + FromIterator<TblExpression<PostAssignmentCompound>>,
+        Expr: TblExpression + for<'a> From<&'a PostAssignmentProp>,
+        PreAssignmentUprop: UnassignedTblProposition,
+        PostAssignmentProp: TblProposition
+            + for<'a> From<&'a Expr>
+            + for<'a> From<&'a PreAssignmentUprop>
+            + FromIterator<PostAssignmentProp>,
     >
         PropositionalAssignmentConstructor<
-            UnassignedTblProposition<PreAssignmentUcompound>,
-            TblExpressionCompound<PostAssignmentCompound>,
-            HashTblPropositionAssignment<C>,
+            PreAssignmentUprop,
+            PostAssignmentProp,
+            HashTblPropositionAssignment<Expr>,
         > for HashTblExpressionAssignmentConstructor
     {
         type Error = ();
         fn try_construct(
             &self,
-            prop: &TblExpressionCompound<PostAssignmentCompound>,
-        ) -> Result<HashTblExpressionAssignment<C>, ()> {
+            prop: &PostAssignmentProp,
+        ) -> Result<HashTblExpressionAssignment<Expr>, ()> {
             let inner: HashMap<_, _> = self
                 .0
                 .iter()

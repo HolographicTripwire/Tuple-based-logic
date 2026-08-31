@@ -1,15 +1,15 @@
 use proof_calculus::utils::collections::maps::dense_usize_map::DenseUsizeMap;
 
 use crate::expressions::types::{
-    assigned::{TblExpression, compound::TblExpressionCompound},
+    assigned::TblExpression,
     unassigned::variable::TblExpressionVariable,
 };
 
 #[derive(Clone, PartialEq, Eq, Debug)]
-pub struct DenseTblExpressionAssignment<C: TblExpressionCompound>(
-    pub DenseUsizeMap<TblExpressionVariable, TblExpression<C>>,
+pub struct DenseTblExpressionAssignment<Expr: TblExpression>(
+    pub DenseUsizeMap<TblExpressionVariable, Expr>,
 );
-pub type DenseTblPropositionAssignment<C: TblExpressionCompound> = DenseTblExpressionAssignment<C>;
+pub type DenseTblPropositionAssignment<Expr: TblExpression> = DenseTblExpressionAssignment<Expr>;
 
 mod construction {
     use proof_calculus::utils::{
@@ -22,37 +22,37 @@ mod construction {
     use crate::expressions::{
         assignments::full::implementations::dense::DenseTblExpressionAssignment,
         types::{
-            assigned::{TblExpression, compound::TblExpressionCompound},
+            assigned::TblExpression,
             unassigned::variable::TblExpressionVariable,
         },
     };
 
-    impl<C: TblExpressionCompound> DenseTblExpressionAssignment<C> {
+    impl<Expr: TblExpression> DenseTblExpressionAssignment<Expr> {
         pub fn from_iter_unchecked<
-            T: IntoIterator<Item = (TblExpressionVariable, TblExpression<C>)>,
+            T: IntoIterator<Item = (TblExpressionVariable, Expr)>,
         >(
             iter: T,
         ) -> Self {
             Self(DenseUsizeMap::from_iter(iter))
         }
     }
-    impl<C: TblExpressionCompound> Default for DenseTblExpressionAssignment<C> {
+    impl<Expr: TblExpression> Default for DenseTblExpressionAssignment<Expr> {
         fn default() -> Self {
             Self(Default::default())
         }
     }
-    impl<C: TblExpressionCompound> TryFromIterator<(TblExpressionVariable, TblExpression<C>)>
-        for DenseTblExpressionAssignment<C>
+    impl<Expr: TblExpression> TryFromIterator<(TblExpressionVariable, Expr)>
+        for DenseTblExpressionAssignment<Expr>
     {
-        type Error = KeyConflictError<TblExpressionVariable, TblExpression<C>>;
-        fn try_from_iter<T: IntoIterator<Item = (TblExpressionVariable, TblExpression<C>)>>(
+        type Error = KeyConflictError<TblExpressionVariable, Expr>;
+        fn try_from_iter<T: IntoIterator<Item = (TblExpressionVariable, Expr)>>(
             iter: T,
         ) -> Result<Self, Self::Error> {
             Self::try_from_iter_conflictless(iter)
         }
     }
-    impl<C: TblExpressionCompound> TryCombine for DenseTblExpressionAssignment<C> {
-        type CombinationError = KeyConflictError<TblExpressionVariable, TblExpression<C>>;
+    impl<Expr: TblExpression> TryCombine for DenseTblExpressionAssignment<Expr> {
+        type CombinationError = KeyConflictError<TblExpressionVariable, Expr>;
         fn try_combine<I: IntoIterator<Item = Self>>(
             assignments: I,
         ) -> Result<Self, Self::CombinationError> {
@@ -71,32 +71,32 @@ mod map_implementation {
         assignments::full::implementations::dense::DenseTblExpressionAssignment,
         paths::TblSubexpressionInExpressionPath,
         types::{
-            assigned::{TblExpression, compound::TblExpressionCompound},
+            assigned::TblExpression,
             unassigned::variable::TblExpressionVariable,
         },
     };
-    impl<C: TblExpressionCompound> Map<TblExpressionVariable, TblExpression<C>>
-        for DenseTblExpressionAssignment<C>
+    impl<Expr: TblExpression> Map<TblExpressionVariable, Expr>
+        for DenseTblExpressionAssignment<Expr>
     {
-        fn get(&self, key: &TblExpressionVariable) -> Option<&TblExpression<C>> {
+        fn get(&self, key: &TblExpressionVariable) -> Option<&Expr> {
             self.0.get(key)
         }
-        fn get_mut(&mut self, key: &TblExpressionVariable) -> Option<&mut TblExpression<C>> {
+        fn get_mut(&mut self, key: &TblExpressionVariable) -> Option<&mut Expr> {
             self.0.get_mut(key)
         }
         fn insert(
             &mut self,
             key: TblExpressionVariable,
-            value: TblExpression<C>,
-        ) -> Option<TblExpression<C>> {
+            value: Expr,
+        ) -> Option<Expr> {
             self.0.insert(key, value)
         }
-        fn remove(&mut self, key: &TblExpressionVariable) -> Option<TblExpression<C>> {
+        fn remove(&mut self, key: &TblExpressionVariable) -> Option<Expr> {
             self.0.remove(key)
         }
         fn iter<'a>(
             &'a self,
-        ) -> impl Iterator<Item = (&'a TblExpressionVariable, &'a TblExpression<C>)>
+        ) -> impl Iterator<Item = (&'a TblExpressionVariable, &'a Expr)>
         where
             TblExpressionVariable: 'a,
             TblSubexpressionInExpressionPath: 'a,
@@ -104,18 +104,18 @@ mod map_implementation {
             self.0.iter()
         }
     }
-    impl<C: TblExpressionCompound> MapWithoutConflicts<TblExpressionVariable, TblExpression<C>>
-        for DenseTblExpressionAssignment<C>
+    impl<Expr: TblExpression> MapWithoutConflicts<TblExpressionVariable, Expr>
+        for DenseTblExpressionAssignment<Expr>
     {
         fn insert_conflictless(
             &mut self,
             key: TblExpressionVariable,
-            value: TblExpression<C>,
+            value: Expr,
         ) -> Result<
             (),
             proof_calculus::utils::collections::maps::KeyConflictError<
                 TblExpressionVariable,
-                TblExpression<C>,
+                Expr,
             >,
         >
         where
@@ -129,7 +129,7 @@ mod map_implementation {
             Self,
             proof_calculus::utils::collections::maps::KeyConflictError<
                 TblExpressionVariable,
-                TblExpression<C>,
+                Expr,
             >,
         > {
             Ok(Self(DenseUsizeMap::try_combine_conflictless(
@@ -137,14 +137,14 @@ mod map_implementation {
             )?))
         }
         fn try_from_iter_conflictless<
-            T: IntoIterator<Item = (TblExpressionVariable, TblExpression<C>)>,
+            T: IntoIterator<Item = (TblExpressionVariable, Expr)>,
         >(
             iter: T,
         ) -> Result<
             Self,
             proof_calculus::utils::collections::maps::KeyConflictError<
                 TblExpressionVariable,
-                TblExpression<C>,
+                Expr,
             >,
         > {
             Ok(Self(DenseUsizeMap::try_from_iter_conflictless(iter)?))
@@ -155,47 +155,45 @@ mod map_implementation {
 mod usage {
     use proof_calculus::propositions::assignments::PropositionalAssignment;
 
-    use crate::expressions::{
+    use crate::{expressions::{
         assignments::full::{
             errors::{
                 assignment::TblAssignmentError, reverse_assignment::TblReverseAssignmentError,
             },
-            implementations::{TblAssignmentHelper, dense::DenseTblExpressionAssignment},
-        },
-        types::{
-            assigned::{TblExpression, compound::TblExpressionCompound},
-            unassigned::{UnassignedTblExpression, compound::UnassignedTblExpressionCompound},
-        },
-    };
+            implementations::dense::DenseTblExpressionAssignment,
+        }, types::
+            assigned::TblExpression
+        ,
+    }, proof_calculus_derived::aliases::propositions::types::{assigned::TblProposition, unassigned::UnassignedTblProposition}};
 
     impl<
-        C: TblExpressionCompound + for<'a> From<&'a PostAssignmentCompound>,
-        PreAssignmentUcompound: UnassignedTblExpressionCompound,
-        PostAssignmentCompound: TblExpressionCompound
-            + for<'a> From<&'a C>
-            + for<'a> From<&'a PreAssignmentUcompound>
-            + FromIterator<TblExpression<PostAssignmentCompound>>,
+        Expr: TblExpression + for<'a> From<&'a PostAssignmentExpr>,
+        PreAssignmentUexpr: UnassignedTblProposition,
+        PostAssignmentExpr: TblProposition
+            + for<'a> From<&'a Expr>
+            + for<'a> From<&'a PreAssignmentUexpr>
+            + FromIterator<PostAssignmentExpr>,
     >
         PropositionalAssignment<
-            UnassignedTblExpression<PreAssignmentUcompound>,
-            TblExpression<PostAssignmentCompound>,
-        > for DenseTblExpressionAssignment<C>
+            PreAssignmentUexpr,
+            PostAssignmentExpr,
+        > for DenseTblExpressionAssignment<Expr>
     {
         type AssignmentError = TblAssignmentError;
-        type ReverseAssignmentError = TblReverseAssignmentError<C>;
+        type ReverseAssignmentError = TblReverseAssignmentError<Expr>;
         fn assign(
             &self,
-            pre_assignment_uprop: &UnassignedTblExpression<PreAssignmentUcompound>,
-        ) -> Result<TblExpression<PostAssignmentCompound>, Self::AssignmentError> {
-            self.assign_helper::<PreAssignmentUcompound, PostAssignmentCompound>(
+            pre_assignment_uprop: &PreAssignmentUexpr,
+        ) -> Result<PostAssignmentExpr, Self::AssignmentError> {
+            self.assign_helper::<PreAssignmentUexpr, PostAssignmentExpr>(
                 pre_assignment_uprop,
             )
         }
         fn reverse_assign(
-            pre_assignment_uprop: &UnassignedTblExpression<PreAssignmentUcompound>,
-            post_assignment_prop: &TblExpression<PostAssignmentCompound>,
+            pre_assignment_uprop: &PreAssignmentUexpr,
+            post_assignment_prop: &PostAssignmentExpr,
         ) -> Result<Self, Self::ReverseAssignmentError> {
-            Self::reverse_assign_helper::<PreAssignmentUcompound, PostAssignmentCompound>(
+            Self::reverse_assign_helper::<PreAssignmentUexpr, PostAssignmentExpr>(
                 pre_assignment_uprop,
                 post_assignment_prop,
             )

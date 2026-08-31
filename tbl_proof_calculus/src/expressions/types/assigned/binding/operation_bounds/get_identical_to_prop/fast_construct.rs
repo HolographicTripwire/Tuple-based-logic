@@ -62,18 +62,14 @@ mod operational_retrieval {
     };
 
     use crate::{
-        expressions::types::assigned::{
-            binding::{
+        expressions::types::assigned::binding::{
                 bounds::TblPropositionIdentityBound,
                 operation_bounds::get_identical_to_prop::fast_construct::TblFastConstructGetBoundsForExprIdenticalToExpr,
-            },
-            compound::TblExpressionCompound,
-        },
-        proof_calculus_derived::aliases::propositions::types::assigned::TblProposition,
+            }, proof_calculus_derived::aliases::propositions::types::assigned::TblProposition,
     };
 
-    impl<'prop, C: 'prop + TblExpressionCompound, B: GetBinder<TblPropositionIdentityBound>>
-        GetBoundsForPropIdenticalToProp<'prop, TblExpressionCompound<C>, B>
+    impl<'prop, Prop: 'prop + TblProposition, B: GetBinder<TblPropositionIdentityBound>>
+        GetBoundsForPropIdenticalToProp<'prop, Prop, B>
         for TblFastConstructGetBoundsForExprIdenticalToExpr
     {
     }

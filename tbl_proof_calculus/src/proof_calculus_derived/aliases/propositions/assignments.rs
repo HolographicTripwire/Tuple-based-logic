@@ -4,47 +4,44 @@ use proof_calculus::propositions::assignments::{
 };
 use trait_aliases::trait_aliases;
 
-use crate::{
-    expressions::types::
-        unassigned::compound::UnassignedTblExpressionCompound
-    ,
+use crate::
     proof_calculus_derived::aliases::propositions::types::{
         assigned::TblProposition, unassigned::UnassignedTblProposition,
-    },
-};
+    }
+;
 
 trait_aliases! {
     pub trait TblPropositionalAssignment<
-        PreAssignmentUcompound: UnassignedTblExpressionCompound,
+        PreAssignmentUprop: UnassignedTblProposition,
         PostAssignmentProp: TblProposition
     > = PropositionalAssignment<
-        UnassignedTblProposition<PreAssignmentUcompound>,
+        PreAssignmentUprop,
         PostAssignmentProp
     >;
     pub trait TblPropositionalAssignmentConstructor<
-        PreAssignmentUcompound: UnassignedTblExpressionCompound,
+        PreAssignmentUprop: UnassignedTblProposition,
         PostAssignmentProp: TblProposition,
-        Assignment: TblPropositionalAssignment<PreAssignmentUcompound,PostAssignmentProp>
+        Assignment: TblPropositionalAssignment<PreAssignmentUprop,PostAssignmentProp>
     > = PropositionalAssignmentConstructor<
-        UnassignedTblProposition<PreAssignmentUcompound>,
+        PreAssignmentUprop,
         PostAssignmentProp,
         Assignment,
     >;
 
     pub trait TblPartialPropositionalAssignment<
-        PreAssignmentUcompound: UnassignedTblExpressionCompound,
-        PostAssignmentUcompound: UnassignedTblExpressionCompound
+        PreAssignmentUprop: UnassignedTblProposition,
+        PostAssignmentUprop: UnassignedTblProposition
     > = PartialPropositionalAssignment<
-        UnassignedTblProposition<PreAssignmentUcompound>,
-        UnassignedTblProposition<PostAssignmentUcompound>
+        PreAssignmentUprop,
+        PostAssignmentUprop
     >;
     pub trait TblPartialPropositionalAssignmentConstructor<
-        PreAssignmentUcompound: UnassignedTblExpressionCompound,
-        PostAssignmentUcompound: UnassignedTblExpressionCompound,
-        Assignment: TblPartialPropositionalAssignment<PreAssignmentUcompound,PostAssignmentUcompound>
+        PreAssignmentUprop: UnassignedTblProposition,
+        PostAssignmentUprop: UnassignedTblProposition,
+        Assignment: TblPartialPropositionalAssignment<PreAssignmentUprop,PostAssignmentUprop>
     > = PartialPropositionalAssignmentConstructor<
-        UnassignedTblProposition<PreAssignmentUcompound>,
-        UnassignedTblProposition<PostAssignmentUcompound>,
+        PreAssignmentUprop,
+        PostAssignmentUprop,
         Assignment,
     >;
 }

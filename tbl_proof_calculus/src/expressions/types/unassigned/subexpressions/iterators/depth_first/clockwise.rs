@@ -1,8 +1,7 @@
 use itertools::Itertools;
 
 use crate::expressions::types::unassigned::{
-    UnassignedTblExpression,
-    at_path_enum::UnassignedTblExpressionAtPathEnum,
+    UnassignedTblExpressionEnum,
     compound::UnassignedTblExpressionCompound,
     subexpressions::{
         UnassignedTblSubexpressionInExpression,
@@ -21,15 +20,15 @@ pub struct ClockwiseDepthFirstUnassignedTblSubexpressionIterator<
     DepthFirstUnassignedTblSubexpressionIterator<
         'a,
         C,
-        Vec<&'a UnassignedTblExpression<C>>,
-        fn(&'a UnassignedTblExpression<C>) -> Vec<&'a UnassignedTblExpression<C>>,
+        Vec<&'a UnassignedTblExpressionEnum<C>>,
+        fn(&'a UnassignedTblExpressionEnum<C>) -> Vec<&'a UnassignedTblExpressionEnum<C>>,
     >,
 );
 impl<'a, C: UnassignedTblExpressionCompound>
     ClockwiseDepthFirstUnassignedTblSubexpressionIterator<'a, C>
 {
     pub fn new(
-        expr: &'a UnassignedTblExpression<C>,
+        expr: &'a UnassignedTblExpressionEnum<C>,
     ) -> ClockwiseDepthFirstUnassignedTblSubexpressionIterator<'a, C> {
         ClockwiseDepthFirstUnassignedTblSubexpressionIterator(
             DepthFirstUnassignedTblSubexpressionIterator::new(expr, Self::expansion_helper),
@@ -37,22 +36,22 @@ impl<'a, C: UnassignedTblExpressionCompound>
     }
 
     fn expansion_helper(
-        expr: &'a UnassignedTblExpression<C>,
-    ) -> Vec<&'a UnassignedTblExpression<C>> {
-        if let UnassignedTblExpression::Compound(compound) = expr {
+        expr: &'a UnassignedTblExpressionEnum<C>,
+    ) -> Vec<&'a UnassignedTblExpressionEnum<C>> {
+        if let UnassignedTblExpressionEnum::Compound(compound) = expr {
             compound
                 .get_immediate_subexpressions()
                 .into_iter()
                 .collect_vec()
         } else {
-            vec![]
+            Vec::new()
         }
     }
 }
 impl<'a, C: UnassignedTblExpressionCompound> Iterator
     for ClockwiseDepthFirstUnassignedTblSubexpressionIterator<'a, C>
 {
-    type Item = &'a UnassignedTblExpression<C>;
+    type Item = &'a UnassignedTblExpressionEnum<C>;
     fn next(&mut self) -> Option<Self::Item> {
         self.0.next()
     }
@@ -75,7 +74,7 @@ impl<'a, C: UnassignedTblExpressionCompound>
     ClockwiseDepthFirstLocatedUnassignedTblSubexpressionIterator<'a, C>
 {
     pub fn new(
-        expr: &'a UnassignedTblExpression<C>,
+        expr: &'a UnassignedTblExpressionEnum<C>,
     ) -> ClockwiseDepthFirstLocatedUnassignedTblSubexpressionIterator<'a, C> {
         ClockwiseDepthFirstLocatedUnassignedTblSubexpressionIterator(
             DepthFirstLocatedUnassignedTblSubexpressionIterator::new(expr, Self::expansion_helper),
@@ -85,13 +84,13 @@ impl<'a, C: UnassignedTblExpressionCompound>
     fn expansion_helper(
         expr: UnassignedTblSubexpressionInExpression<'a, C>,
     ) -> Vec<UnassignedTblSubexpressionInExpression<'a, C>> {
-        if let UnassignedTblExpressionAtPathEnum::Compound(compound) = expr.into() {
+        if let UnassignedTblExpressionEnum::Compound(compound) = expr.into() {
             compound
                 .into_located_immediate_subexpressions()
                 .into_iter()
                 .collect_vec()
         } else {
-            vec![]
+            Vec::new()
         }
     }
 }

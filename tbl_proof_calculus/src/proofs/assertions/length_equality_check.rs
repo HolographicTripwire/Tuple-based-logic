@@ -43,7 +43,7 @@ pub fn assert_fixed_length_expression_length_equality<
     if N == 0 {
         panic!("Cannot check length equality for zero expressions")
     }
-    let mut output = [TblExpressionLength::Atomic; N]; // Initialize the output array
+    let mut output = [TblExpressionLength::Unitary; N]; // Initialize the output array
     for i in 0..N {
         output[i] = exprs[i].obj.len();
         // Throw error if atomicities are not equal

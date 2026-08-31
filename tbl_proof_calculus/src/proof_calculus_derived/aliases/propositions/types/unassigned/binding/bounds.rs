@@ -15,41 +15,38 @@ use proof_calculus::{
 };
 use trait_aliases::trait_aliases;
 
-use crate::{
-    expressions::types::
-        unassigned::compound::UnassignedTblExpressionCompound
-    ,
+use crate::
     proof_calculus_derived::aliases::propositions::types::{
         assigned::TblProposition, unassigned::UnassignedTblProposition,
-    },
-};
+    }
+;
 
 trait_aliases! {
     // GetUpropsIdenticalToUprop
     pub trait GetBoundsForTblUpropIdenticalToUprop<'a,
-        ElemUcompound:'a + UnassignedTblExpressionCompound,
+        ElemUprop:'a + UnassignedTblProposition,
         B:Binder
     > = GetBoundsForUpropIdenticalToUprop<'a,
-        UnassignedTblProposition<ElemUcompound>,
+        ElemUprop,
         B
     >;
 
     // GetUpropsEquivalentToUprop
     pub trait GetBoundsForTblUpropsEquivalentToUprop<'a,
-        ElemUcompound: 'a + UnassignedTblExpressionCompound,
+        ElemUprop: 'a + UnassignedTblProposition,
         B: Binder
     > = GetBoundsForUpropsEquivalentToUprop<'a,
-        UnassignedTblProposition<ElemUcompound>,B
+        ElemUprop,B
     >;
     pub trait GetBoundsForConstructibleTblUpropsEquivalentToUprop<'a,
-        MapUcompound: 'a + UnassignedTblExpressionCompound,
-        ElemUcompound: 'a + UnassignedTblExpressionCompound,
+        MapUprop: 'a + UnassignedTblProposition,
+        ElemUprop: 'a + UnassignedTblProposition,
         B: Binder,
-        ElemToMapAssignment: PartialPropositionalAssignment<UnassignedTblProposition<ElemUcompound>, UnassignedTblProposition<MapUcompound>>,
-        MapToElemAssignment: PartialPropositionalAssignment<UnassignedTblProposition<MapUcompound>, UnassignedTblProposition<ElemUcompound>>,
+        ElemToMapAssignment: PartialPropositionalAssignment<ElemUprop, MapUprop>,
+        MapToElemAssignment: PartialPropositionalAssignment<MapUprop, ElemUprop>,
     > = GetBoundsForConstructibleUpropsEquivalentToUprop<'a,
-        UnassignedTblProposition<MapUcompound>,
-        UnassignedTblProposition<ElemUcompound>,
+        MapUprop,
+        ElemUprop,
         ElemToMapAssignment,
         MapToElemAssignment,
         B,
@@ -63,12 +60,12 @@ trait_aliases! {
         ElemProp,B
     >;
     pub trait GetBoundsForConstructibleTblUpropsSubsumingProp<'a,
-        MapUcompound: 'a + UnassignedTblExpressionCompound,
+        MapUprop: 'a + UnassignedTblProposition,
         ElemProp: 'a + TblProposition,
-        MapToElemAssignment: PropositionalAssignment<UnassignedTblProposition<MapUcompound>, ElemProp>,
+        MapToElemAssignment: PropositionalAssignment<MapUprop, ElemProp>,
         B: Binder,
     > = GetBoundsForConstructibleUpropsSubsumingProp<'a,
-        UnassignedTblProposition<MapUcompound>,
+        MapUprop,
         ElemProp,
         MapToElemAssignment,
         B,
@@ -76,48 +73,48 @@ trait_aliases! {
 
     // GetUpropsSubsumingUprop
     pub trait GetBoundsForTblUpropsSubsumingUprop<'a,
-        ElemUcompound: 'a + UnassignedTblExpressionCompound,
+        ElemUprop: 'a + UnassignedTblProposition,
         B: Binder
     > = GetBoundsForUpropsSubsumingUprop<'a,
-        UnassignedTblProposition<ElemUcompound>,B
+        ElemUprop,B
     >;
     pub trait GetBoundsForConstructibleTblUpropsSubsumingUprop<'a,
-        MapUcompound: 'a + UnassignedTblExpressionCompound,
-        ElemUcompound: 'a + UnassignedTblExpressionCompound,
-        MapToElemAssignment: PartialPropositionalAssignment<UnassignedTblProposition<MapUcompound>, UnassignedTblProposition<ElemUcompound>>,
+        MapUprop: 'a + UnassignedTblProposition,
+        ElemUprop: 'a + UnassignedTblProposition,
+        MapToElemAssignment: PartialPropositionalAssignment<MapUprop, ElemUprop>,
         B: Binder,
     > = GetBoundsForConstructibleUpropsSubsumingUprop<'a,
-        UnassignedTblProposition<MapUcompound>,
-        UnassignedTblProposition<ElemUcompound>,
+        MapUprop,
+        ElemUprop,
         MapToElemAssignment,
         B,
     >;
 
     // GetUpropsSubsumedByUprop
     pub trait GetBoundsForTblUpropsSubsumedByUprop<'a,
-        ElemUcompound: 'a + UnassignedTblExpressionCompound,
+        ElemUprop: 'a + UnassignedTblProposition,
         B: Binder,
     > = GetBoundsForUpropsSubsumedByUprop<'a,
-        UnassignedTblProposition<ElemUcompound>,B
+        ElemUprop,B
     >;
     pub trait GetBoundsForConstructibleTblUpropsSubsumedByUprop<'a,
-        ElemUcompound: 'a + UnassignedTblExpressionCompound,
-        MapUcompound: 'a + UnassignedTblExpressionCompound,
-        ElemToMapAssignment: PartialPropositionalAssignment<UnassignedTblProposition<ElemUcompound>, UnassignedTblProposition<MapUcompound>>,
+        ElemUprop: 'a + UnassignedTblProposition,
+        MapUprop: 'a + UnassignedTblProposition,
+        ElemToMapAssignment: PartialPropositionalAssignment<ElemUprop, MapUprop>,
         B: Binder,
     > = GetBoundsForConstructibleUpropsSubsumedByUprop<'a,
-        UnassignedTblProposition<MapUcompound>,
-        UnassignedTblProposition<ElemUcompound>,
+        MapUprop,
+        ElemUprop,
         B,
         ElemToMapAssignment,
     >;
 
     // InsertUprop
     pub trait InsertBoundsForTblUprop<'elem,
-        ElemUcompound: 'elem + UnassignedTblExpressionCompound,
+        ElemUprop: 'elem + UnassignedTblProposition,
         B: InsertBinder<Self>,
     > = InsertBoundsForUprop<'elem,
-        UnassignedTblProposition<ElemUcompound>,
+        ElemUprop,
         B
     >;
 }

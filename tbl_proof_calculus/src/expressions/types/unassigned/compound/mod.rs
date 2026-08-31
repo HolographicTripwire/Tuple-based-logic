@@ -3,8 +3,7 @@ use std::{fmt::Debug, hash::Hash};
 use path_lib::obj_at_path::{ObjAtPath, OwnedObjAtPath};
 
 use crate::expressions::types::unassigned::{
-    UnassignedTblExpression,
-    subexpressions::{
+    UnassignedTblExpression, UnassignedTblExpressionEnum, subexpressions::{
         ParentOfUnassignedSubexpressions, immediate::ParentOfImmediateUnassignedSubexpressions,
     },
 };
@@ -23,12 +22,14 @@ pub trait UnassignedTblExpressionCompound:
     + ParentOfImmediateUnassignedSubexpressions<Self>
     + ParentOfUnassignedSubexpressions<Self>
 {
+    type InnerExpr: UnassignedTblExpression;
+
     fn replace(
         &self,
-        to_replace: &UnassignedTblExpression<Self>,
-        replace_with: &UnassignedTblExpression<Self>,
+        to_replace: &UnassignedTblExpressionEnum<Self>,
+        replace_with: &UnassignedTblExpressionEnum<Self>,
     ) -> Self;
-    fn as_slice(&self) -> &[UnassignedTblExpression<Self>];
+    fn as_slice(&self) -> &[Self::InnerExpr];
     fn len(&self) -> usize;
 }
 

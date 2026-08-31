@@ -7,7 +7,7 @@ use crate::expressions::{
     types::assigned::{
         TblExpression,
         compound::TblExpressionCompound,
-        r#enum::{ArcTblExpression, TblExpressionEnum},
+        r#enum::{ArcTblExpression},
         subexpressions::{ParentOfImmediateSubexpressions, ParentOfSubexpressions},
     },
 };

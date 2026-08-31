@@ -157,8 +157,7 @@ mod usage {
         utils::traits::map::MapWithTransformableValues,
     };
 
-    use crate::{
-        expressions::{
+    use crate::{expressions::{
             assignments::full::{
                 constructor_implementations::dense::DenseTblExpressionAssignmentConstructor,
                 implementations::dense::{
@@ -166,39 +165,35 @@ mod usage {
                 },
             },
             types::{
-                assigned::{
-                    TblExpression, compound::TblExpressionCompound,
-                    subexpressions::ParentOfSubexpressions,
-                },
-                unassigned::{
-                    compound::UnassignedTblExpressionCompound, variable::TblExpressionVariable,
-                },
+                assigned::
+                    TblExpression
+                ,
+                unassigned::
+                    variable::TblExpressionVariable
+                ,
             },
-        },
-        proof_calculus_derived::aliases::propositions::types::{
-            assigned::TblProposition, unassigned::UnassignedTblProposition,
-        },
-    };
+        }, proof_calculus_derived::aliases::propositions::types::{assigned::TblProposition, unassigned::UnassignedTblProposition}}
+    ;
 
     impl<
-        C: TblExpressionCompound + for<'a> From<&'a PostAssignmentCompound>,
-        PreAssignmentUcompound: UnassignedTblExpressionCompound,
-        PostAssignmentCompound: TblExpressionCompound
-            + for<'a> From<&'a C>
-            + for<'a> From<&'a PreAssignmentUcompound>
-            + FromIterator<TblExpression<PostAssignmentCompound>>,
+        Expr: TblExpression + for<'a> From<&'a PostAssignmentProp>,
+        PreAssignmentUprop: UnassignedTblProposition,
+        PostAssignmentProp: TblProposition
+            + for<'a> From<&'a Expr>
+            + for<'a> From<&'a PreAssignmentUprop>
+            + FromIterator<PostAssignmentProp>,
     >
         PropositionalAssignmentConstructor<
-            UnassignedTblProposition<PreAssignmentUcompound>,
-            TblExpressionCompound<PostAssignmentCompound>,
-            DenseTblPropositionAssignment<C>,
+            PreAssignmentUprop,
+            PostAssignmentProp,
+            DenseTblPropositionAssignment<Expr>,
         > for DenseTblExpressionAssignmentConstructor
     {
         type Error = ();
         fn try_construct(
             &self,
-            prop: &TblExpressionCompound<PostAssignmentCompound>,
-        ) -> Result<DenseTblPropositionAssignment<C>, ()> {
+            prop: &PostAssignmentProp,
+        ) -> Result<DenseTblPropositionAssignment<Expr>, ()> {
             let inner = self
                 .0
                 .try_with_values_transformed(|path| Ok(prop.get_subexpression(path)?.into()))

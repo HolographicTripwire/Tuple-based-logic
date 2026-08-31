@@ -5,34 +5,31 @@ use proof_calculus::propositions::types::unassigned::binding::binders::{
 };
 use trait_aliases::trait_aliases;
 
-use crate::{
-    expressions::types::
-        unassigned::compound::UnassignedTblExpressionCompound
-    ,
+use crate::
     proof_calculus_derived::aliases::propositions::types::{
         assigned::TblProposition, unassigned::UnassignedTblProposition,
-    },
-};
+    }
+;
 
 trait_aliases! {
     // GetUpropIdenticalToUprop
     pub trait GetBinderForTblUpropIdenticalToUprop<
-        ElemUcompound: UnassignedTblExpressionCompound
+        ElemUprop: UnassignedTblProposition
     > = GetBinderForUpropIdenticalToUprop<
-        UnassignedTblProposition<ElemUcompound>
+        ElemUprop
     >;
     // GetUpropEquivalentToUprop
     pub trait GetBinderForTblUpropEquivalentToUprop<
-        ElemUcompound: UnassignedTblExpressionCompound
+        ElemUprop: UnassignedTblProposition
     > = GetBinderForUpropEquivalentToUprop<
-        UnassignedTblProposition<ElemUcompound>
+        ElemUprop
     >;
 
     // GetUpropsSubsumedByUprop
     pub trait GetBinderForTblUpropsSubsumedByUprop<
-        SubsumerElemUcompound: UnassignedTblExpressionCompound
+        SubsumerElemUprop: UnassignedTblProposition
     > = GetBinderForUpropsSubsumedByUprop<
-        UnassignedTblProposition<SubsumerElemUcompound>
+        SubsumerElemUprop
     >;
     // GetUpropsSubsumingProp
     pub trait GetBinderForTblUpropsSubsumingProp<
@@ -42,17 +39,17 @@ trait_aliases! {
     >;
     // GetUpropsSubsumingUprop
     pub trait GetBinderForTblUpropsSubsumingUprop<
-        SubsumedElemUcompound: UnassignedTblExpressionCompound
+        SubsumedElemUprop: UnassignedTblProposition
     > = GetBinderForUpropsSubsumingUprop<
-        UnassignedTblProposition<SubsumedElemUcompound>
+        SubsumedElemUprop
     >;
 
     // InsertUprop
     pub trait InsertBinderForTblUprop<
         'elem,
-        ElemUcompound: 'elem + UnassignedTblExpressionCompound>
+        ElemUprop: 'elem + UnassignedTblProposition>
     = InsertBinderForUprop<
         'elem,
-        UnassignedTblProposition<ElemUcompound>
+        ElemUprop
     >;
 }

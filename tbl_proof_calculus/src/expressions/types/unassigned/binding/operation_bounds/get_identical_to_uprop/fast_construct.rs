@@ -6,8 +6,7 @@ use crate::{
             TblExpressionBoundAtomExactValue, TblExpressionBoundCompoundExactLength,
         },
         unassigned::{
-            UnassignedTblExpression,
-            at_path_enum::UnassignedTblExpressionAtPathEnum,
+            UnassignedTblExpressionEnum,
             binding::bounds::{
                 UnassignedTblExpressionBoundVariableExactValue,
                 UnassignedTblExpressionIdentityBound,
@@ -46,29 +45,29 @@ impl<B: GetBinder<UnassignedTblExpressionIdentityBound>> UniqueGetBounds<B>
 }
 impl<
     'prop,
-    C: 'prop + UnassignedTblExpressionCompound,
+    Prop: 'prop + UnassignedTblProposition,
     B: GetBinder<UnassignedTblExpressionIdentityBound>,
-> GetBoundsForUpropIdenticalToUprop<'prop, UnassignedTblProposition<C>, B>
+> GetBoundsForUpropIdenticalToUprop<'prop, Prop, B>
     for TblFastConstructGetBoundsForUexprIdenticalToUexpr
 {
 }
-impl<'a, C: UnassignedTblExpressionCompound> From<&'a UnassignedTblExpression<C>>
+impl<'a, C: UnassignedTblExpressionCompound> From<&'a UnassignedTblExpressionEnum<C>>
     for TblFastConstructGetBoundsForUpropIdenticalToUprop
 {
-    fn from(expr: &'a UnassignedTblExpression<C>) -> Self {
+    fn from(expr: &'a UnassignedTblExpressionEnum<C>) -> Self {
         let bounds = CounterclockwiseDepthFirstLocatedUnassignedTblSubexpressionIterator::new(expr)
             .map(|v| match v.into() {
-                UnassignedTblExpressionAtPathEnum::Atom(atom) => {
+                UnassignedTblExpressionEnum::Atom(atom) => {
                     TblExpressionBoundAtomExactValue::new(atom.path, *atom.obj).into()
                 }
-                UnassignedTblExpressionAtPathEnum::Variable(variable) => {
+                UnassignedTblExpressionEnum::Variable(variable) => {
                     UnassignedTblExpressionBoundVariableExactValue::new(
                         variable.path,
                         *variable.obj,
                     )
                     .into()
                 }
-                UnassignedTblExpressionAtPathEnum::Compound(compound) => {
+                UnassignedTblExpressionEnum::Compound(compound) => {
                     TblExpressionBoundCompoundExactLength::new(compound.path, compound.obj.len())
                         .into()
                 }

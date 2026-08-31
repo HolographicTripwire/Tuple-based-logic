@@ -5,21 +5,20 @@ use crate::expressions::{
     paths::TblSubexpressionInExpressionPath,
     types::{
         assigned::{
-            TblExpression, atom::TblExpressionAtom, compound::TblExpressionCompound,
-            subexpressions::OwnedTblExpressionAtomInExpression,
+            TblExpression, atom::TblExpressionAtom, subexpressions::OwnedTblExpressionAtomInExpression,
         },
         unassigned::variable::TblExpressionVariable,
     },
 };
 
-pub struct TblReverseAssignmentAtomValueError<C: TblExpressionCompound> {
+pub struct TblReverseAssignmentAtomValueError<Expr: TblExpression> {
     pub unassigned_atom: TblExpressionAtom,
-    pub assigned_expression: TblExpression<C>,
+    pub assigned_expression: Expr,
 }
-pub type TblReverseAssignmentAtomValueConflictErrorInExpression<'a, C: TblExpressionCompound> =
-    ObjAtPath<'a, TblReverseAssignmentAtomValueError<C>, TblSubexpressionInExpressionPath>;
-pub type OwnedTblReverseAssignmentAtomValueConflictErrorInExpression<C: TblExpressionCompound> =
-    OwnedObjAtPath<TblReverseAssignmentAtomValueError<C>, TblSubexpressionInExpressionPath>;
+pub type TblReverseAssignmentAtomValueConflictErrorInExpression<'a, Expr: TblExpression> =
+    ObjAtPath<'a, TblReverseAssignmentAtomValueError<Expr>, TblSubexpressionInExpressionPath>;
+pub type OwnedTblReverseAssignmentAtomValueConflictErrorInExpression<Expr: TblExpression> =
+    OwnedObjAtPath<TblReverseAssignmentAtomValueError<Expr>, TblSubexpressionInExpressionPath>;
 
 pub struct TblReverseAssignmentCompoundLengthConflictError {
     pub unassigned_length: usize,
@@ -35,21 +34,17 @@ pub type OwnedTblReverseAssignmentCompoundLengthConflictErrorInExpression = Owne
     TblSubexpressionInExpressionPath,
 >;
 
-pub struct TblReverseAssignmentVariableConflictError<C: TblExpressionCompound>(
-    pub KeyConflictError<TblExpressionVariable, TblExpression<C>>,
+pub struct TblReverseAssignmentVariableConflictError<Expr: TblExpression>(
+    pub KeyConflictError<TblExpressionVariable, Expr>,
 );
 
-pub enum TblReverseAssignmentError<C: TblExpressionCompound> {
-    AtomValueInequal(OwnedTblReverseAssignmentAtomValueConflictErrorInExpression<C>),
+pub enum TblReverseAssignmentError<Expr: TblExpression> {
+    AtomValueInequal(OwnedTblReverseAssignmentAtomValueConflictErrorInExpression<Expr>),
     CompoundMatchedWithAtom(OwnedTblExpressionAtomInExpression),
     CompoundLengthConflict(OwnedTblReverseAssignmentCompoundLengthConflictErrorInExpression),
-    VariableConflict(TblReverseAssignmentVariableConflictError<C>),
+    VariableConflict(TblReverseAssignmentVariableConflictError<Expr>),
 }
-impl<C: TblExpressionCompound> TblReverseAssignmentError<C> {
-    pub fn atom_value_conflict(
-        unassigned_atom: TblExpressionAtom,
-        assigned_expression: TblExpression<C>,
-        path: TblSubexpressionInExpressionPath,
+impl<Expr: TblExpression> TblReverseAssignmentError<Expr> { pub fn atom_value_conflict( unassigned_atom: TblExpressionAtom, assigned_expression: Expr, path: TblSubexpressionInExpressionPath,
     ) -> Self {
         Self::AtomValueInequal(OwnedObjAtPath {
             obj: TblReverseAssignmentAtomValueError {
@@ -81,7 +76,7 @@ impl<C: TblExpressionCompound> TblReverseAssignmentError<C> {
             path,
         })
     }
-    pub fn variable_conflict(conflict: TblReverseAssignmentVariableConflictError<C>) -> Self {
+    pub fn variable_conflict(conflict: TblReverseAssignmentVariableConflictError<Expr>) -> Self {
         Self::VariableConflict(conflict)
     }
 }

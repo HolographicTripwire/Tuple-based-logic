@@ -3,29 +3,25 @@ use proof_calculus::{
     utils::collections::{binding::binders::InsertBinder, maps::multimap::MultiMap},
 };
 
-use crate::expressions::types::assigned::{
-    TblExpression,
-    at_path::TblExpressionAtPathEnum,
-    binding::bounds::{
+use crate::{expressions::types::assigned::{
+    TblExpression, binding::bounds::{
         TblExpressionBoundAtomExactValue, TblExpressionBoundCompoundExactLength,
         TblExpressionBoundValueDuplicated, TblExpressionInsertionBound,
-    },
-    compound::TblExpressionCompound,
-    subexpressions::iterators::depth_first::counterclockwise::CounterclockwiseDepthFirstLocatedTblSubexpressionIterator,
-};
+    }, compound::TblExpressionCompound, r#enum::at_path::TblExpressionAtPathEnum, subexpressions::iterators::depth_first::counterclockwise::CounterclockwiseDepthFirstLocatedTblSubexpressionIterator,
+}, proof_calculus_derived::aliases::propositions::types::assigned::TblProposition};
 
 #[derive(Clone, PartialEq, Eq, Hash, Debug)]
 pub struct TblFastConstructInsertionBoundsForExpr(Box<[TblExpressionInsertionBound]>);
 pub type TblFastConstructInsertionBoundsForProp = TblFastConstructInsertionBoundsForExpr;
-impl<'prop, C: 'prop + TblExpressionCompound, B: InsertBinder<Self>>
-    InsertBoundsForProp<'prop, TblExpression<C>, B> for TblFastConstructInsertionBoundsForProp
+impl<'prop, Prop: 'prop + TblProposition, B: InsertBinder<Self>>
+    InsertBoundsForProp<'prop, Prop, B> for TblFastConstructInsertionBoundsForProp
 {
 }
 
-impl<'a, C: TblExpressionCompound> From<&'a TblExpression<C>>
+impl<'expr, Expr: TblExpression> From<&'expr Expr>
     for TblFastConstructInsertionBoundsForExpr
 {
-    fn from(expr: &'a TblExpression<C>) -> Self {
+    fn from(expr: &'expr Expr) -> Self {
         // Initialise dups
         let mut dup_atoms = MultiMap::new();
         let mut dup_compounds = MultiMap::new();

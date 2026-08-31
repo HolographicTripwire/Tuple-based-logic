@@ -50,29 +50,6 @@ impl<
 }
 
 impl<C: TblExpressionCompound> TblExpression for TblExpressionEnum<C> {
-    fn is_atom(&self) -> bool {
-        if let TblExpressionEnum::Atom(_) = self {
-            true
-        } else {
-            false
-        }
-    }
-    fn is_compound(&self) -> bool {
-        if let TblExpressionEnum::Compound(_) = self {
-            true
-        } else {
-            false
-        }
-    }
-    fn len(&self) -> TblExpressionLength {
-        match self {
-            TblExpressionEnum::Atom(_) => TblExpressionLength::Atomic,
-            TblExpressionEnum::Compound(expressions) => {
-                TblExpressionLength::Compound(expressions.len())
-            }
-        }
-    }
-
     type EnumCompound = C;
     fn as_enum(&self) -> Cow<TblExpressionEnum<Self::EnumCompound>> {
         Cow::Borrowed(&self)
@@ -80,7 +57,7 @@ impl<C: TblExpressionCompound> TblExpression for TblExpressionEnum<C> {
 }
 
 impl<C: TblExpressionCompound<InnerExpr = TblExpressionEnum<C>>> TblExpressionEnum<C> {
-    fn replace(
+    pub fn replace(
         &self,
         to_replace: &TblExpressionEnum<C>,
         replace_with: &TblExpressionEnum<C>,

@@ -3,10 +3,9 @@ use ref_cast::RefCast;
 
 use crate::expressions::{
     paths::TblSubexpressionInExpressionPath,
-    types::{
-        assigned::atom::TblExpressionAtom,
-        unassigned::{AtomOrVariableOrCompoundLength, variable::TblExpressionVariable},
-    },
+    types::
+        unassigned::AtomOrVariableOrCompoundLength
+    ,
 };
 
 #[derive(Default, Clone, PartialEq, Eq, Debug, Hash, RefCast)]
